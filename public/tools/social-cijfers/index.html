@@ -85,13 +85,18 @@
   .dagen i { display:block; width:100%; max-width:40px; background:#d9c9a6; margin-top:3px; }
   .dagen .top i { background:var(--goud); }
   .leeg { border-top:1px solid var(--lijn); padding-top:12px; color:var(--tekst-zacht); }
+  .vb { display:inline-block; font-size:11px; background:#fbf3e4; color:#7a5a1f; padding:1px 8px; margin-left:8px; letter-spacing:.04em; text-transform:none; font-weight:500; }
+  .melding { font-size:13px; color:#7a5a1f; margin:0 0 12px; }
+  .rij a { color:inherit; text-decoration:none; }
+  .rij .titel a:hover { color:var(--goud); }
+  .plaatje img { width:100%; height:100%; object-fit:cover; display:block; }
   .noot { font-size:13px; color:var(--tekst-zacht); margin-top:20px; }
   footer { background:var(--zwart); color:var(--wit); text-align:center; font-size:12px; letter-spacing:.08em; padding:28px 16px; }
 </style>
 </head>
 <body>
   <div class="balk">Showroom · Tools van de Claude Code-reeks</div>
-  <div class="voorbeeld">Voorbeeldgegevens, verzonnen</div>
+  <div class="voorbeeld">Onderdelen met het label Voorbeeld: Voorbeeldgegevens, verzonnen. De rest is echt.</div>
   <header>
     <a class="logo" href="/"><strong>konijnendijk</strong><span>Your personal fashion store</span></a>
     <nav><a href="/">← Terug naar de showroom</a></nav>
@@ -101,6 +106,7 @@
     <h1>Social cijfers</h1>
     <p class="sub">Instagram en Facebook van Konijnendijk Mode, op één plek.</p>
 
+    <div class="melding" id="melding"></div>
     <div class="keuze" id="accounts"></div>
     <div class="keuze"><label for="maand">Maand</label><select id="maand"></select></div>
 
@@ -108,15 +114,15 @@
 
     <div class="tegels">
       <div class="tegel"><div class="k">Totaal volgers nu</div><div class="g" id="t0"></div></div>
-      <div class="tegel"><div class="k">Nieuwe volgers</div><div class="g" id="t1"></div></div>
+      <div class="tegel"><div class="k">Nieuwe volgers <span class="vb">Voorbeeld</span></div><div class="g" id="t1"></div></div>
       <div class="tegel"><div class="k">Bereik</div><div class="g" id="t2"></div></div>
       <div class="tegel"><div class="k">Weergaven</div><div class="g" id="t3"></div></div>
       <div class="tegel"><div class="k">Likes</div><div class="g" id="t4"></div></div>
       <div class="tegel"><div class="k">Reacties</div><div class="g" id="t5"></div></div>
-      <div class="tegel"><div class="k">Berichten ontvangen</div><div class="g" id="t6"></div><div class="k" id="t6s" style="margin-top:2px;"></div></div>
+      <div class="tegel"><div class="k">Berichten ontvangen <span class="vb">Voorbeeld</span></div><div class="g" id="t6"></div><div class="k" id="t6s" style="margin-top:2px;"></div></div>
     </div>
 
-    <h2>Accountstatistieken</h2>
+    <h2>Accountstatistieken</h2> <span class="vb">Voorbeeld</span>
     <div class="tegels" id="as_tegels"></div>
     <div class="blok" style="margin-top:24px;"><h3>Profielactiviteit</h3><div class="tegels" id="as_profiel"></div></div>
     <div class="blok" style="margin-top:20px;"><h3>Wie bereik je?</h3><div id="as_split"></div></div>
@@ -125,7 +131,7 @@
       <div class="blok"><h3>Man en vrouw</h3><div id="as_gender"></div><h3 style="margin-top:26px;">Meest actieve dagen van je volgers</h3><div class="dagen" id="as_dagen"></div><div id="as_tijd" style="font-size:13px;color:var(--tekst-zacht);margin-top:8px;"></div></div>
     </div>
 
-    <h2>Nieuwe volgers per maand</h2>
+    <h2>Nieuwe volgers per maand</h2> <span class="vb">Voorbeeld</span>
     <div class="staven" id="staven"></div>
     <div class="maanden" id="maanden"></div>
 
@@ -133,7 +139,7 @@
     <div class="sorteer" id="sorteer"></div>
     <div id="top"></div>
 
-    <p class="noot">Het totale bereik is het bereik van alle posts bij elkaar. Iemand die drie posts ziet, telt dus drie keer mee.</p>
+    <p class="noot">Bereik, weergaven, likes en reacties zijn opgeteld uit de posts van de gekozen periode (hoogstens 20 per account). Het totale bereik is het bereik van alle posts bij elkaar: iemand die drie posts ziet, telt dus drie keer mee. Bij Facebook geeft Meta soms minder cijfers door. Onderdelen met het label Voorbeeld zijn nog verzonnen.</p>
   </main>
 
   <footer>Showroom van Melody · Content Marketeer Konijnendijk Mode</footer>
@@ -232,12 +238,55 @@ var kolommen=[['Bereik',4],['Weergaven',5],['Likes',6],['Reacties',7],['Opgeslag
 var gekozen='alle', sortKol=4, mnd=10, week=false;
 
 function nf(n){return n.toLocaleString('nl-NL');}
-function rondje(a,s){var d=document.createElement('span');d.className='rondje';d.textContent=a.ini;d.style.cssText='width:'+s+'px;height:'+s+'px;background:'+a.kleur+';font-size:'+Math.round(s*0.45)+'px;';return d;}
+function nfx(v){return v==null?'–':nf(v);}
+function letterrondje(a,s){var d=document.createElement('span');d.className='rondje';d.textContent=a.ini;d.style.cssText='width:'+s+'px;height:'+s+'px;background:'+a.kleur+';font-size:'+Math.round(s*0.45)+'px;';return d;}
+function rondje(a,s){
+  if(a.logo){var im=document.createElement('img');im.src=a.logo;im.alt='';im.referrerPolicy='no-referrer';im.style.cssText='width:'+s+'px;height:'+s+'px;border-radius:50%;object-fit:cover;flex:none;';im.onerror=function(){if(im.parentNode)im.parentNode.replaceChild(letterrondje(a,s),im);};return im;}
+  return letterrondje(a,s);
+}
+function datumKort(s){var d=new Date(String(s).replace(/([+-]\d\d)(\d\d)$/,'$1:$2'));return isNaN(d)?'':d.getDate()+' '+kort[d.getMonth()];}
+function iso(d){return d.toISOString().slice(0,10);}
+function periode(){
+  var d1,d2;
+  if(week){var n=new Date();var t=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate());d1=new Date(t-6*86400000);d2=new Date(t+86400000);}
+  else{d1=new Date(Date.UTC(2026,mnd,1));d2=new Date(Date.UTC(2026,mnd+1,1));}
+  return [iso(d1),iso(d2)];
+}
+var echtAcc=false,cache={},bezig={};
+function meld(t){document.getElementById('melding').textContent=t||'';}
+function api(pad){return fetch(pad,{credentials:'same-origin'}).then(function(r){if(!r.ok)throw new Error('status '+r.status);return r.json();});}
+function startAccounts(){
+  api('/tools/api/meta/accounts').then(function(d){
+    (d.accounts||[]).forEach(function(r){
+      var a=null;
+      if(r.bron==='instagram'&&r.naam==='konijnendijkmode')a=zoek('mode');
+      else if(r.bron==='instagram'&&r.naam==='heren_van_konijnendijkmode')a=zoek('heren');
+      else if(r.bron==='facebook'&&r.naam==='Konijnendijk Mode')a=zoek('fb');
+      if(a){a.realId=r.id;a.bron=r.bron;a.logo=r.logo;if(r.volgers!=null)a.vol=r.volgers;a.echt=true;}
+    });
+    echtAcc=acc.some(function(a){return a.echt;});
+    if(!echtAcc)meld('De echte accounts zijn niet gevonden. Je ziet voorbeeldcijfers.');
+    teken();
+  }).catch(function(){meld('De echte cijfers konden niet worden opgehaald. Je ziet voorbeeldcijfers (verzonnen).');});
+}
+function ophalen(lijst){
+  var p=periode();
+  lijst.forEach(function(a){
+    if(!a.echt)return;
+    var k=a.id+'|'+p[0]+'|'+p[1];
+    if(cache[k]||bezig[k])return;
+    bezig[k]=true;
+    api('/tools/api/meta/posts?account='+encodeURIComponent(a.realId)+'&bron='+a.bron+'&van='+p[0]+'&tot='+p[1])
+      .then(function(d){cache[k]=d&&d.posts?{posts:d.posts,meer:!!d.meer}:{fout:true,posts:[]};})
+      .catch(function(){cache[k]={fout:true,posts:[]};})
+      .then(function(){delete bezig[k];teken();});
+  });
+}
 function zoek(id){return acc.filter(function(a){return a.id===id;})[0];}
 
 var sel=document.getElementById('maand');
 lang.forEach(function(m,i){var o=document.createElement('option');o.value=i;o.textContent=m+' 2026'+(i===10?' (afgelopen maand)':'');sel.appendChild(o);});
-var ow=document.createElement('option');ow.value='w';ow.textContent='afgelopen 7 dagen (11 t/m 17 december)';sel.insertBefore(ow,sel.firstChild);
+var ow=document.createElement('option');ow.value='w';(function(){var n=new Date();var v=new Date(n.getTime()-6*86400000);ow.textContent='afgelopen 7 dagen ('+v.getDate()+' t/m '+n.getDate()+' '+lang[n.getMonth()]+')';})();sel.insertBefore(ow,sel.firstChild);
 sel.value=10;
 sel.onchange=function(){if(sel.value==='w'){week=true;mnd=11;}else{week=false;mnd=parseInt(sel.value,10);}teken();};
 
@@ -256,7 +305,25 @@ function teken(){
   var f=week?0.021:basis[mnd]/som;
   document.getElementById('t0').textContent=nf(vol);
   document.getElementById('t1').textContent='+'+nf(Math.round(week?basis[11]*aandeel*7/31:basis[mnd]*aandeel));
-  for(var i=0;i<4;i++)document.getElementById('t'+(i+2)).textContent=nf(Math.round(tot[i]*f));
+  var P=periode();
+  var echteL=lijst.filter(function(a){return a.echt;});
+  var echtActief=echtAcc&&echteL.length>0;
+  var echtPosts=[],laadt=false,meerVlag=false,foutVlag=false;
+  if(echtActief){
+    echteL.forEach(function(a){
+      var c=cache[a.id+'|'+P[0]+'|'+P[1]];
+      if(!c){laadt=true;return;}
+      if(c.fout)foutVlag=true;
+      if(c.meer)meerVlag=true;
+      c.posts.forEach(function(q){echtPosts.push([a.id,q.titel||'(geen tekst)',datumKort(q.datum),q.type,q.bereik,q.weergaven,q.likes,q.reacties,q.opgeslagen,q.plaatje,q.link]);});
+    });
+    var som4=[0,0,0,0];
+    echtPosts.forEach(function(p){som4[0]+=p[4]||0;som4[1]+=p[5]||0;som4[2]+=p[6]||0;som4[3]+=p[7]||0;});
+    for(var i=0;i<4;i++)document.getElementById('t'+(i+2)).textContent=laadt?'…':nf(som4[i]);
+    meld(foutVlag?'Van een account konden de posts niet worden opgehaald.':(meerVlag?'Let op: er zijn meer dan 20 posts in deze periode. Alleen de nieuwste 20 per account zijn meegeteld.':''));
+  }else{
+    for(var i=0;i<4;i++)document.getElementById('t'+(i+2)).textContent=nf(Math.round(tot[i]*f));
+  }
   var dmI=0,dmF=0;lijst.forEach(function(a){if(a.kanaal==='ig')dmI+=a.dm;else dmF+=a.dm;});
   dmI=Math.round(dmI*f);dmF=Math.round(dmF*f);
   document.getElementById('t6').textContent=nf(dmI+dmF);
@@ -284,28 +351,32 @@ function teken(){
   kolommen.forEach(function(o){var b=document.createElement('button');b.textContent=o[0];if(o[1]===sortKol)b.className='aan';b.onclick=function(){sortKol=o[1];teken();};sb.appendChild(b);});
 
   var ids=lijst.map(function(a){return a.id;});
-  var top=posts.filter(function(p){return ids.indexOf(p[0])>-1&&(week?(p[2].split(' ')[1]==='dec'&&parseInt(p[2],10)>=11&&parseInt(p[2],10)<=17):p[2].split(' ')[1]===kort[mnd]);})
-    .sort(function(x,y){return y[sortKol]-x[sortKol];}).slice(0,5);
+  var bronnen=echtActief?echtPosts:posts.filter(function(p){return ids.indexOf(p[0])>-1&&(week?(p[2].split(' ')[1]==='dec'&&parseInt(p[2],10)>=11&&parseInt(p[2],10)<=17):p[2].split(' ')[1]===kort[mnd]);});
+  var top=bronnen.slice().sort(function(x,y){return (y[sortKol]||0)-(x[sortKol]||0);}).slice(0,5);
   var box=document.getElementById('top');box.textContent='';
-  if(!top.length){var e=document.createElement('div');e.className='leeg';e.textContent='Geen posts in deze maand.';box.appendChild(e);}
+  if(!top.length){var e=document.createElement('div');e.className='leeg';e.textContent=echtActief&&laadt?'Posts ophalen…':(echtActief&&foutVlag?'De posts konden niet worden opgehaald.':'Geen posts in deze periode.');box.appendChild(e);}
   top.forEach(function(p,i){
     var a=zoek(p[0]);
     var rij=document.createElement('div');rij.className='rij';
     var nr=document.createElement('span');nr.className='nr';nr.textContent=i+1;
     var pl=document.createElement('div');pl.className='plaatje';pl.textContent=p[3]==='Video'?'▶':'▣';
+    if(p[9]){var im=document.createElement('img');im.src=p[9];im.alt='';im.referrerPolicy='no-referrer';im.onerror=function(){var q=this.parentNode;if(q)q.textContent='▣';};pl.textContent='';pl.appendChild(im);}
     var mid=document.createElement('div');mid.style.flex='1';
-    var ti=document.createElement('div');ti.className='titel';ti.textContent=p[1];
+    var ti=document.createElement('div');ti.className='titel';
+    if(p[10]){var la=document.createElement('a');la.href=p[10];la.target='_blank';la.rel='noopener noreferrer';la.textContent=p[1];ti.appendChild(la);}else{ti.textContent=p[1];}
     var wie=document.createElement('div');wie.className='wie';wie.appendChild(rondje(a,16));
     var wt=document.createElement('span');wt.textContent=a.naam+' · '+p[3]+' · '+p[2];wie.appendChild(wt);
     var ci=document.createElement('div');ci.className='cijfers';
     kolommen.forEach(function(o){var s=document.createElement('span');var l=document.createTextNode(o[0]+' ');s.appendChild(l);
-      if(o[1]===sortKol){var b=document.createElement('b');b.textContent=nf(p[o[1]]);s.appendChild(b);}else{s.appendChild(document.createTextNode(nf(p[o[1]])));}
+      if(o[1]===sortKol){var b=document.createElement('b');b.textContent=nfx(p[o[1]]);s.appendChild(b);}else{s.appendChild(document.createTextNode(nfx(p[o[1]])));}
       ci.appendChild(s);});
     mid.appendChild(ti);mid.appendChild(wie);mid.appendChild(ci);
     rij.appendChild(nr);rij.appendChild(pl);rij.appendChild(mid);box.appendChild(rij);
   });
+  if(echtAcc)ophalen(lijst);
 }
 teken();
+startAccounts();
 </script>
 </body>
 </html>
