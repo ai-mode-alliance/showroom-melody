@@ -195,8 +195,8 @@ export const koppelingen = {
           }));
         }
         return Response.json({ posts: lijst, meer, volgende, metaFouten: codes.slice(0, 5) });
-      } catch {
-        return Response.json({ fout: "Er ging iets mis bij het ophalen." }, { status: 502 });
+      } catch (e) {
+        return Response.json({ fout: "Er ging iets mis bij het ophalen.", status: 502, soort: String(e?.name || "fout").slice(0, 40) });
       }
     }
 
