@@ -265,6 +265,29 @@ export const koppelingen = {
       }
     }
 
+    // /tools/api/meta/profiel?account=<instagram-id>&van=YYYY-MM-DD&tot=YYYY-MM-DD: profielbezoeken en
+    // tikken op de link in het profiel, voor die periode (de laatste 30 dagen). Alleen getallen.
+    if (rest[0] === "profiel") {
+      try {
+        const q = new URL(request.url).searchParams;
+        const id = q.get("account") || "";
+        const van = Date.parse(`${q.get("van")}T00:00:00Z`);
+        const tot = Date.parse(`${q.get("tot")}T00:00:00Z`);
+        if (!/^\d{5,25}$/.test(id) || !(van > 0) || !(tot > van)) return Response.json({ fout: "Geef account, van en tot mee." }, { status: 422 });
+        const waarden = {};
+        const codes = [];
+        for (const m of ["profile_views", "website_clicks"]) {
+          const a = await haal(`/${id}/insights?metric=${m}&period=day&metric_type=total_value&since=${Math.floor(van / 1000)}&until=${Math.floor(tot / 1000)}`, env);
+          if (!a.ok) { codes.push(foutcode(a.json)); waarden[m] = null; continue; }
+          const v = a.json?.data?.[0]?.total_value?.value;
+          waarden[m] = Number.isFinite(v) ? v : null;
+        }
+        return Response.json({ waarden, metaFouten: codes.filter(Boolean).slice(0, 4) });
+      } catch (e) {
+        return Response.json({ fout: "Er ging iets mis bij het ophalen.", status: 502, soort: String(e?.name || "fout").slice(0, 40) });
+      }
+    }
+
     // /tools/api/meta/ontvolgd?account=<instagram-id>&van=YYYY-MM-DD&tot=YYYY-MM-DD: hoeveel accounts
     // volgden en ontvolgden in die periode (de laatste 30 dagen). We geven door wat Meta noemt en telt.
     if (rest[0] === "ontvolgd") {
