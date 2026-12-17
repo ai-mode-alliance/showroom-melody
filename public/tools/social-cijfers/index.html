@@ -281,7 +281,9 @@ function ophalen(lijst){
     function pagina(na,n){
       return api('/tools/api/meta/posts?account='+encodeURIComponent(a.realId)+'&bron='+a.bron+'&van='+p[0]+'&tot='+p[1]+(na?'&na='+encodeURIComponent(na):''))
         .then(function(d){
+          if(d&&d.fout){var m=d.meta||{};a.fout='Meta: status '+d.status+(m.code?', code '+m.code:'')+(m.subcode?', subcode '+m.subcode:'');}
           if(!d||!d.posts)throw new Error('geen posts');
+          if(d.metaFouten&&d.metaFouten.length)a.waarschuwing='cijfers per post: code '+d.metaFouten.map(function(x){return x.code+(x.subcode?'/'+x.subcode:'');}).join(', ');
           alle=alle.concat(d.posts);
           if(d.volgende&&n<5)return pagina(d.volgende,n+1);
           cache[k]={posts:alle,meer:!!d.volgende};
@@ -301,7 +303,7 @@ function controle(){
     if(!c){regels.push(a.naam+': laden…');return;}
     var n=c.posts.length,mb=c.posts.filter(function(q){return q.bereik!=null;}).length,mp=c.posts.filter(function(q){return q.plaatje;}).length;
     var d=c.posts.map(function(q){return String(q.datum).slice(0,10);}).sort();
-    regels.push(a.naam+': '+n+' posts'+(n?' ('+d[0]+' t/m '+d[n-1]+')':'')+', '+mb+' met bereik, '+mp+' met plaatje'+(c.meer?', meer dan 100':'')+(c.fout?', FOUT bij ophalen':''));
+    regels.push(a.naam+': '+n+' posts'+(n?' ('+d[0]+' t/m '+d[n-1]+')':'')+', '+mb+' met bereik, '+mp+' met plaatje'+(c.meer?', meer dan 100':'')+(c.fout?', FOUT bij ophalen'+(a.fout?' ('+a.fout+')':''):'')+(a.waarschuwing?' ['+a.waarschuwing+']':''));
   });
   var ok=0,mis=0;Object.keys(plCache).forEach(function(k){if(plCache[k])ok++;else mis++;});
   regels.push('Plaatjes: '+ok+' geladen, '+mis+' mislukt'+(plFout.length?' ('+plFout.slice(0,3).join('; ')+')':''));
