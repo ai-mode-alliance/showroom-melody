@@ -1,4 +1,14 @@
-# Showroom
+# Showroom van Melody
+
+## Onze drie afspraken
+
+1. Ik ben geen developer, dus leg alles uit in gewone taal.
+2. Ik vraag alles wat ik niet snap.
+3. Eerst een plan, dan pas bouwen.
+
+Ik ben Melody, Content Marketeer bij Konijnendijk Mode.
+
+---
 
 Dit is de showroom van een deelnemer aan de Claude Code-sessies van de AI Mode Alliance (EK Retail, 17 december en 19 januari). De showroom is een eigen website waarop de deelnemer laat zien wat hij of zij in deze reeks bouwt. Elke tool komt als eigen pagina in deze showroom.
 

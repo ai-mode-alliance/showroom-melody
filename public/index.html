@@ -1,8 +1,176 @@
 <!doctype html>
 <html lang="nl">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Showroom</title></head>
-<body style="font-family:system-ui,sans-serif;max-width:640px;margin:80px auto;padding:0 20px">
-<h1>Showroom</h1>
-<p>Hier komt straks je eigen showroom. Komt eraan.</p>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Showroom van Melody</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=REM:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --zwart: #000;
+    --wit: #fff;
+    --grijs: #f4f2ee;
+    --lijn: #e4e0d8;
+    --goud: #b08a4a;
+    --tekst-zacht: #5c5750;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "REM", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--zwart);
+    background: var(--wit);
+  }
+  .balk {
+    background: var(--grijs);
+    border-bottom: 1px solid var(--lijn);
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: 8px 16px;
+    color: var(--tekst-zacht);
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 18px 40px;
+    background: var(--wit);
+    border-bottom: 1px solid var(--lijn);
+  }
+  .logo {
+    background: var(--zwart);
+    color: var(--wit);
+    padding: 10px 18px;
+    text-align: center;
+    line-height: 1.1;
+  }
+  .logo strong { display: block; font-size: 20px; font-weight: 300; letter-spacing: .06em; }
+  .logo span { font-size: 7px; letter-spacing: .22em; text-transform: uppercase; }
+  nav a {
+    margin-left: 24px;
+    color: var(--zwart);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+  nav a:hover { color: var(--goud); }
+  .hero {
+    background: linear-gradient(135deg, #fbf3e4 0%, #f1dfb9 100%);
+    text-align: center;
+    padding: 90px 24px 80px;
+    border-bottom: 1px solid var(--lijn);
+  }
+  .hero .klein {
+    font-size: 12px;
+    letter-spacing: .25em;
+    text-transform: uppercase;
+    color: var(--goud);
+    margin: 0 0 14px;
+  }
+  .hero h1 {
+    font-size: clamp(34px, 6vw, 64px);
+    font-weight: 300;
+    margin: 0 0 12px;
+    letter-spacing: .01em;
+  }
+  .hero .rol { font-size: 18px; margin: 0; }
+  .hero .rol b { font-weight: 700; }
+  main { max-width: 1000px; margin: 0 auto; padding: 64px 24px; }
+  h2 {
+    font-size: 13px;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin: 0 0 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--zwart);
+    display: inline-block;
+  }
+  .over p { max-width: 640px; margin: 0 0 12px; }
+  .tools { margin-top: 64px; }
+  .raster {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+  }
+  .kaart {
+    border: 1px dashed var(--lijn);
+    background: var(--grijs);
+    padding: 36px 24px;
+    text-align: center;
+    min-height: 150px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .kaart .label {
+    font-size: 11px;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--goud);
+    font-weight: 700;
+  }
+  .kaart .titel { font-size: 16px; color: var(--tekst-zacht); }
+  footer {
+    background: var(--zwart);
+    color: var(--wit);
+    text-align: center;
+    font-size: 12px;
+    letter-spacing: .08em;
+    padding: 28px 16px;
+  }
+  @media (max-width: 640px) {
+    header { padding: 14px 20px; }
+    nav a { margin: 0 16px 0 0; }
+  }
+</style>
+</head>
+<body>
+  <div class="balk">Showroom · Tools van de Claude Code-reeks</div>
+
+  <header>
+    <div class="logo"><strong>konijnendijk</strong><span>Your personal fashion store</span></div>
+    <nav>
+      <a href="#over">Over mij</a>
+      <a href="#tools">Tools</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <p class="klein">Konijnendijk Mode</p>
+    <h1>Showroom van Melody</h1>
+    <p class="rol"><b>Content Marketeer</b> · Konijnendijk Mode</p>
+  </section>
+
+  <main>
+    <section class="over" id="over">
+      <h2>Wie ben ik</h2>
+      <p>Hoi, ik ben Melody. Ik werk als Content Marketeer bij Konijnendijk Mode.</p>
+      <p>Op deze pagina laat ik zien welke tools ik bouw tijdens de Claude Code-sessies van de AI Mode Alliance.</p>
+    </section>
+
+    <section class="tools" id="tools">
+      <h2>Mijn tools</h2>
+      <div class="raster">
+        <div class="kaart"><span class="label">Volgt</span><span class="titel">Tool 1</span></div>
+        <div class="kaart"><span class="label">Volgt</span><span class="titel">Tool 2</span></div>
+        <div class="kaart"><span class="label">Volgt</span><span class="titel">Tool 3</span></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Showroom van Melody · Content Marketeer Konijnendijk Mode</footer>
 </body>
 </html>
