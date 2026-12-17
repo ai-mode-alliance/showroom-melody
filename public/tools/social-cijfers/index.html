@@ -136,6 +136,7 @@
     <div class="maanden" id="maanden"></div>
 
     <h2 id="kop">Beste video's en posts</h2>
+    <div class="keuze" id="top_accounts"></div>
     <div class="sorteer" id="sorteer"></div>
     <div id="top"></div>
 
@@ -290,8 +291,8 @@ var ow=document.createElement('option');ow.value='w';(function(){var n=new Date(
 sel.value=10;
 sel.onchange=function(){if(sel.value==='w'){week=true;mnd=11;}else{week=false;mnd=parseInt(sel.value,10);}teken();};
 
-function teken(){
-  var bar=document.getElementById('accounts');bar.textContent='';
+function keuzeBouwen(bar){
+  bar.textContent='';
   var alle=document.createElement('button');alle.textContent='Alle accounts';if(gekozen==='alle')alle.className='aan';alle.onclick=function(){gekozen='alle';teken();};bar.appendChild(alle);
   acc.forEach(function(a){
     var b=document.createElement('button');b.className='acc'+(gekozen===a.id?' aan':'')+(a.ok?'':' uit');
@@ -299,6 +300,10 @@ function teken(){
     if(a.ok)b.onclick=function(){gekozen=a.id;teken();};
     bar.appendChild(b);
   });
+}
+function teken(){
+  keuzeBouwen(document.getElementById('accounts'));
+  keuzeBouwen(document.getElementById('top_accounts'));
   var lijst=acc.filter(function(a){return a.ok&&(gekozen==='alle'||a.id===gekozen);});
   var vol=0,aandeel=0,tot=[0,0,0,0];
   lijst.forEach(function(a){vol+=a.vol;aandeel+=a.aandeel;for(var i=0;i<4;i++)tot[i]+=a.tot[i];});
@@ -346,7 +351,7 @@ function teken(){
   var kk=document.createElement('div');kk.className='kk';kk.textContent=week?'Op de kalender: december (deze week en daarna)':'Op de kalender in '+lang[mnd];kb.appendChild(kk);
   kalender[mnd].forEach(function(e){var r=document.createElement('div');r.className='ev';var d=document.createElement('span');d.className='dt';d.textContent=e[0];var n=document.createElement('span');n.textContent=e[1];var t=document.createElement('span');t.className='tag';t.textContent=e[2];n.appendChild(t);r.appendChild(d);r.appendChild(n);kb.appendChild(r);});
 
-  document.getElementById('kop').textContent=week?"Beste video's en posts van de afgelopen 7 dagen":"Beste video's en posts in "+lang[mnd];
+  document.getElementById('kop').textContent=(week?"Beste video's en posts van de afgelopen 7 dagen":"Beste video's en posts in "+lang[mnd])+(gekozen==='alle'?'':' · '+zoek(gekozen).naam);
   var sb=document.getElementById('sorteer');sb.textContent='Sorteer op:';
   kolommen.forEach(function(o){var b=document.createElement('button');b.textContent=o[0];if(o[1]===sortKol)b.className='aan';b.onclick=function(){sortKol=o[1];teken();};sb.appendChild(b);});
 
