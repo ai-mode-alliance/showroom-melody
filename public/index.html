@@ -6,34 +6,52 @@
 <title>Showroom van Melody</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=REM:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=REM:wght@200;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --zwart: #000;
-    --wit: #fff;
-    --grijs: #f4f2ee;
-    --lijn: #e4e0d8;
-    --goud: #b08a4a;
-    --tekst-zacht: #5c5750;
+    --crème: #FCF6EC;
+    --zand: #F6EDE2;
+    --bruin: #4A3422;
+    --bordeaux: #70001E;
+    --olijf: #4F5D37;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
+    background: var(--crème);
+    color: var(--bruin);
     font-family: "REM", system-ui, sans-serif;
-    font-size: 15px;
-    line-height: 1.6;
-    color: var(--zwart);
-    background: var(--wit);
+    font-weight: 200;
+    font-size: 18px;
+    line-height: 1.7;
   }
-  .balk {
-    background: var(--grijs);
-    border-bottom: 1px solid var(--lijn);
-    text-align: center;
-    font-size: 11px;
-    letter-spacing: .08em;
+  a { color: inherit; }
+  a:focus-visible { outline: 3px solid var(--bordeaux); outline-offset: 3px; }
+  .pagina {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 20px 24px 24px;
+    min-height: 100vh;
+  }
+  .serif { font-family: "Cormorant Garamond", Georgia, serif; }
+  .klein {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .22em;
     text-transform: uppercase;
-    padding: 8px 16px;
-    color: var(--tekst-zacht);
+  }
+  .rood { color: var(--bordeaux); }
+
+  .balk {
+    background: var(--zand);
+    border-radius: 999px;
+    text-align: center;
+    padding: 10px 24px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .16em;
+    text-transform: uppercase;
   }
   header {
     display: flex;
@@ -41,136 +59,308 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 16px;
-    padding: 18px 40px;
-    background: var(--wit);
-    border-bottom: 1px solid var(--lijn);
+    padding: 8px 24px;
   }
-  .logo {
-    background: var(--zwart);
-    color: var(--wit);
-    padding: 10px 18px;
-    text-align: center;
-    line-height: 1.1;
-  }
-  .logo strong { display: block; font-size: 20px; font-weight: 300; letter-spacing: .06em; }
-  .logo span { font-size: 7px; letter-spacing: .22em; text-transform: uppercase; }
-  nav a {
-    margin-left: 24px;
-    color: var(--zwart);
+  header img { display: block; width: 220px; height: auto; }
+  nav { display: flex; gap: 12px; flex-wrap: wrap; }
+  .nav-pil {
     text-decoration: none;
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: .06em;
-    text-transform: uppercase;
-  }
-  nav a:hover { color: var(--goud); }
-  .hero {
-    background: linear-gradient(135deg, #fbf3e4 0%, #f1dfb9 100%);
-    text-align: center;
-    padding: 90px 24px 80px;
-    border-bottom: 1px solid var(--lijn);
-  }
-  .hero .klein {
-    font-size: 12px;
-    letter-spacing: .25em;
-    text-transform: uppercase;
-    color: var(--goud);
-    margin: 0 0 14px;
-  }
-  .hero h1 {
-    font-size: clamp(34px, 6vw, 64px);
-    font-weight: 300;
-    margin: 0 0 12px;
-    letter-spacing: .01em;
-  }
-  .hero .rol { font-size: 18px; margin: 0; }
-  .hero .rol b { font-weight: 700; }
-  main { max-width: 1000px; margin: 0 auto; padding: 64px 24px; }
-  h2 {
+    border: 1.5px solid var(--bruin);
+    border-radius: 999px;
+    padding: 10px 24px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
     font-size: 13px;
-    letter-spacing: .2em;
+    font-weight: 600;
+    letter-spacing: .12em;
     text-transform: uppercase;
-    font-weight: 700;
-    margin: 0 0 20px;
-    padding-bottom: 10px;
-    border-bottom: 2px solid var(--zwart);
-    display: inline-block;
   }
-  .over p { max-width: 640px; margin: 0 0 12px; }
-  .tools { margin-top: 64px; }
-  .raster {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 20px;
+  .nav-pil:hover { background: var(--bruin); color: var(--crème); }
+
+  .hero {
+    color: var(--crème);
+    border-radius: 48px;
+    padding: 72px 64px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 48px;
+    overflow: hidden;
+    background:
+      linear-gradient(90deg, rgba(79,93,55,.93) 0%, rgba(79,93,55,.86) 38%, rgba(79,93,55,.5) 62%, rgba(79,93,55,.1) 100%),
+      url(afbeeldingen/pand.jpg) 50% 30% / cover;
   }
-  .kaart {
-    border: 1px dashed var(--lijn);
-    background: var(--grijs);
-    padding: 36px 24px;
-    text-align: center;
-    min-height: 150px;
+  .hero-tekst { flex: 1 1 480px; min-width: 0; }
+  .hero .klein { margin-bottom: 20px; }
+  .hero h1 {
+    margin: 0 0 24px;
+    font-weight: 300;
+    font-size: clamp(48px, 7vw, 92px);
+    line-height: 1;
+    letter-spacing: -.01em;
+  }
+  .hero h1 em { font-weight: 300; }
+  .hero p { margin: 0 0 32px; font-size: 20px; max-width: 520px; }
+  .knop {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--crème);
+    color: var(--bruin);
+    text-decoration: none;
+    border-radius: 999px;
+    padding: 14px 28px;
+    min-height: 44px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+  .hero-rondje { flex: 0 1 360px; display: flex; justify-content: center; }
+  .rondje { position: relative; width: 320px; height: 320px; max-width: 100%; }
+  .rondje > div { position: absolute; border-radius: 50%; }
+  .rondje .groot { inset: 0; background: var(--zand); }
+  .rondje .rood-bol { left: -58px; bottom: -22px; width: 132px; height: 132px; background: var(--bordeaux); }
+  .rondje .bruin-bol { right: -8px; top: -20px; width: 84px; height: 84px; background: var(--bruin); }
+  .rondje .inhoud {
+    inset: 0;
+    border-radius: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-  }
-  .kaart .label {
-    font-size: 11px;
-    letter-spacing: .2em;
-    text-transform: uppercase;
-    color: var(--goud);
-    font-weight: 700;
-  }
-  .kaart .titel { font-size: 16px; color: var(--tekst-zacht); }
-  footer {
-    background: var(--zwart);
-    color: var(--wit);
     text-align: center;
-    font-size: 12px;
-    letter-spacing: .08em;
-    padding: 28px 16px;
+    color: var(--bruin);
   }
-  @media (max-width: 640px) {
-    header { padding: 14px 20px; }
-    nav a { margin: 0 16px 0 0; }
+  .rondje .m {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-weight: 300;
+    font-style: italic;
+    font-size: 132px;
+    line-height: 1;
+  }
+  .rondje .rol { font-size: 12px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; }
+
+  h2 {
+    margin: 0 0 24px;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-weight: 300;
+    font-size: clamp(38px, 5vw, 52px);
+    line-height: 1.05;
+  }
+  .over {
+    background: var(--zand);
+    border-radius: 40px;
+    padding: 56px 64px;
+  }
+  .over .klein, .tools .klein { margin-bottom: 12px; }
+  .over p { margin: 0 0 16px; max-width: 640px; }
+  .over p:last-child { margin: 0; }
+
+  .tools {
+    border-radius: 48px;
+    padding: 64px 48px;
+    background:
+      linear-gradient(rgba(252,246,236,.84), rgba(252,246,236,.78)),
+      url(afbeeldingen/raam.jpg) 50% 45% / cover;
+  }
+  .tools h2 { margin-bottom: 36px; }
+  .raster { display: flex; flex-wrap: wrap; gap: 24px; }
+  .kaart {
+    flex: 1 1 300px;
+    min-width: 0;
+    min-height: 300px;
+    border-radius: 32px;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+  .kaart.klaar {
+    background: rgba(252,246,236,.85);
+    border: 1.5px solid var(--bruin);
+    text-decoration: none;
+    transition: transform .2s;
+  }
+  .kaart.klaar:hover { transform: translateY(-4px); }
+  .kaart.volgt {
+    background: rgba(246,237,226,.7);
+    border: 1.5px dashed var(--bruin);
+  }
+  .kaart-kop { display: flex; align-items: center; justify-content: space-between; }
+  .icoon {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .icoon.vol { background: var(--olijf); }
+  .icoon.leeg { border: 1.5px solid var(--bruin); }
+  .pil {
+    background: var(--bordeaux);
+    color: var(--crème);
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+  }
+  .label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--bordeaux);
+  }
+  .kaart .titel {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-weight: 400;
+    font-size: 38px;
+    line-height: 1.1;
+  }
+  .kaart.klaar .titel { margin-top: 8px; }
+  .kaart.volgt .label { margin-top: 8px; }
+  .kaart .uitleg { font-size: 17px; flex: 1; }
+
+  .foto-band {
+    border-radius: 48px;
+    overflow: hidden;
+    height: 420px;
+  }
+  .foto-band img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 34%;
+  }
+
+  footer {
+    margin-top: auto;
+    color: var(--crème);
+    border-radius: 40px;
+    text-align: center;
+    padding: 56px 24px;
+    background:
+      linear-gradient(rgba(74,52,34,.82), rgba(74,52,34,.82)),
+      url(afbeeldingen/pand.jpg) 50% 27% / cover;
+  }
+  footer img { display: block; width: 240px; height: auto; margin: 0 auto 24px; }
+  footer .naam { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 300; font-size: 30px; }
+  footer .rol-regel { font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; margin-top: 8px; }
+
+  @media (max-width: 720px) {
+    .pagina { padding: 12px; }
+    header { padding: 8px 8px; }
+    .hero { padding: 48px 28px; border-radius: 32px; gap: 40px; }
+    .over { padding: 40px 28px; border-radius: 32px; }
+    .tools { padding: 40px 20px; border-radius: 32px; }
+    .foto-band { height: 280px; border-radius: 32px; }
+    .rondje { width: 260px; height: 260px; }
+    .rondje .m { font-size: 104px; }
+    .rondje .rood-bol { left: -16px; bottom: -34px; width: 96px; height: 96px; }
+    footer { border-radius: 32px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kaart.klaar { transition: none; }
+    .kaart.klaar:hover { transform: none; }
   }
 </style>
 </head>
 <body>
+<div class="pagina">
+
   <div class="balk">Showroom · Tools van de Claude Code-reeks</div>
 
   <header>
-    <div class="logo"><strong>konijnendijk</strong><span>Your personal fashion store</span></div>
+    <img src="afbeeldingen/logo.png" alt="Konijnendijk Mode, your personal fashion store">
     <nav>
-      <a href="#over">Over mij</a>
-      <a href="#tools">Tools</a>
+      <a class="nav-pil" href="#over">Over mij</a>
+      <a class="nav-pil" href="#tools">Tools</a>
     </nav>
   </header>
 
   <section class="hero">
-    <p class="klein">Konijnendijk Mode</p>
-    <h1>Showroom van Melody</h1>
-    <p class="rol"><b>Content Marketeer</b> · Konijnendijk Mode</p>
+    <div class="hero-tekst">
+      <div class="klein">Konijnendijk Mode</div>
+      <h1 class="serif">Showroom van <em>Melody</em></h1>
+      <p>Mijn eigen plek voor de slimme tools die ik bouw voor onze content en onze social media.</p>
+      <a class="knop" href="#tools">Bekijk mijn tools
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4A3422" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+    <div class="hero-rondje">
+      <div class="rondje">
+        <div class="groot"></div>
+        <div class="rood-bol"></div>
+        <div class="bruin-bol"></div>
+        <div class="inhoud">
+          <div class="m">M</div>
+          <div class="rol">Content Marketeer</div>
+        </div>
+      </div>
+    </div>
   </section>
 
-  <main>
-    <section class="over" id="over">
-      <h2>Wie ben ik</h2>
-      <p>Hoi, ik ben Melody. Ik werk als Content Marketeer bij Konijnendijk Mode.</p>
-      <p>Op deze pagina laat ik zien welke tools ik bouw tijdens de Claude Code-sessies van de AI Mode Alliance.</p>
-    </section>
+  <section class="over" id="over">
+    <div class="klein rood">Over mij</div>
+    <h2>Wie ben ik</h2>
+    <p>Hoi, ik ben Melody. Ik werk als Content Marketeer bij Konijnendijk Mode.</p>
+    <p>Op deze pagina laat ik zien welke tools ik bouw tijdens de Claude Code-sessies van de AI Mode Alliance.</p>
+  </section>
 
-    <section class="tools" id="tools">
-      <h2>Mijn tools</h2>
-      <div class="raster">
-        <a class="kaart" href="/tools/social-cijfers/" style="border-style:solid;background:var(--wit);color:var(--zwart);text-decoration:none;"><span class="label">Nieuw</span><span class="titel" style="color:var(--zwart);font-weight:500;">Social cijfers</span><span style="font-size:13px;color:var(--tekst-zacht);">Instagram en Facebook op één plek</span></a>
-        <div class="kaart"><span class="label">Volgt</span><span class="titel">Tool 2</span></div>
-        <div class="kaart"><span class="label">Volgt</span><span class="titel">Tool 3</span></div>
+  <section class="tools" id="tools">
+    <div class="klein rood">Mijn tools</div>
+    <h2>Wat ik gebouwd heb</h2>
+    <div class="raster">
+
+      <a class="kaart klaar" href="/tools/social-cijfers/">
+        <div class="kaart-kop">
+          <div class="icoon vol">
+            <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FCF6EC" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>
+          </div>
+          <span class="pil">Nieuw</span>
+        </div>
+        <div class="titel">Social cijfers</div>
+        <div class="uitleg">Instagram en Facebook op één plek.</div>
+        <div class="label">Open de tool →</div>
+      </a>
+
+      <div class="kaart volgt">
+        <div class="icoon leeg">
+          <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#4A3422" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </div>
+        <div class="label">Volgt</div>
+        <div class="titel">Tool 2</div>
       </div>
-    </section>
-  </main>
 
-  <footer>Showroom van Melody · Content Marketeer Konijnendijk Mode</footer>
+      <div class="kaart volgt">
+        <div class="icoon leeg">
+          <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#4A3422" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </div>
+        <div class="label">Volgt</div>
+        <div class="titel">Tool 3</div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="foto-band">
+    <img src="afbeeldingen/bankje.jpg" alt="Drie vrouwen lachend op een bankje">
+  </div>
+
+  <footer>
+    <img src="afbeeldingen/logo.png" alt="Konijnendijk Mode, your personal fashion store">
+    <div class="naam">Showroom van Melody</div>
+    <div class="rol-regel">Content Marketeer · Konijnendijk Mode</div>
+  </footer>
+
+</div>
 </body>
 </html>
