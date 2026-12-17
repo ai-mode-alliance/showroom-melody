@@ -288,6 +288,31 @@ export const koppelingen = {
       }
     }
 
+    // /tools/api/meta/profieldagen?account=<instagram-id>: profielbezoeken en tikken op de link per dag, de
+    // laatste 9 dagen. Alleen om te controleren (zichtbaar in het controleblok). Alleen getallen.
+    if (rest[0] === "profieldagen") {
+      try {
+        const id = new URL(request.url).searchParams.get("account") || "";
+        if (!/^\d{5,25}$/.test(id)) return Response.json({ fout: "Geef een account mee." }, { status: 422 });
+        const nu = new Date();
+        const midden = Date.UTC(nu.getUTCFullYear(), nu.getUTCMonth(), nu.getUTCDate());
+        const dagen = [];
+        for (let i = 9; i >= 1; i--) {
+          const begin = midden - i * 86400000;
+          const rij = { datum: new Date(begin).toISOString().slice(0, 10) };
+          for (const m of ["profile_views", "website_clicks"]) {
+            const a = await haal(`/${id}/insights?metric=${m}&period=day&metric_type=total_value&since=${begin / 1000}&until=${(begin + 86400000) / 1000}`, env);
+            const v = a.json?.data?.[0]?.total_value?.value;
+            rij[m] = a.ok && Number.isFinite(v) ? v : null;
+          }
+          dagen.push(rij);
+        }
+        return Response.json({ dagen });
+      } catch (e) {
+        return Response.json({ fout: "Er ging iets mis bij het ophalen.", status: 502, soort: String(e?.name || "fout").slice(0, 40) });
+      }
+    }
+
     // /tools/api/meta/ontvolgd?account=<instagram-id>&van=YYYY-MM-DD&tot=YYYY-MM-DD: hoeveel accounts
     // volgden en ontvolgden in die periode (de laatste 30 dagen). We geven door wat Meta noemt en telt.
     if (rest[0] === "ontvolgd") {
