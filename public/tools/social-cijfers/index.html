@@ -299,7 +299,7 @@ function controle(){
   var el=document.getElementById('controle');if(!el)return;
   var P=periode(),regels=[];
   acc.forEach(function(a){
-    if(!a.echt)return;if(a.bron==='instagram')regels.push(a.naam+' nieuwe volgers: '+(a.vdagen?a.vdagen.length+' dagen ('+(a.vdagen.length?a.vdagen[0].datum+' t/m '+a.vdagen[a.vdagen.length-1].datum:'leeg')+'); laatste 10 dagen: '+a.vdagen.slice(-10).map(function(x){return x.datum.slice(5)+'='+x.waarde;}).join(', '):(a.vfout?'FOUT ('+a.vfout+')':'laden…')));if(a.geenPosts){regels.push(a.naam+': posts bewust niet opgehaald (alleen volgers)');return;}
+    if(!a.echt)return;if(a.bron==='instagram')regels.push(a.naam+' nieuwe volgers: '+(a.vdagen?a.vdagen.length+' dagen ('+(a.vdagen.length?a.vdagen[0].datum+' t/m '+a.vdagen[a.vdagen.length-1].datum:'leeg')+'); laatste 10 dagen: '+a.vdagen.slice(-10).map(function(x){return x.datum.slice(5)+'='+x.waarde;}).join(', '):(a.vfout?'FOUT ('+a.vfout+')':'laden…')));if(a.bron==='instagram')regels.push(a.naam+' ontvolgd (proef, '+P[0]+' t/m '+P[1]+'): '+ontvolgdTekst(a,P));if(a.geenPosts){regels.push(a.naam+': posts bewust niet opgehaald (alleen volgers)');return;}
     var c=cache[a.id+'|'+P[0]+'|'+P[1]];
     if(!c){regels.push(a.naam+': laden…');return;}
     var n=c.posts.length,mb=c.posts.filter(function(q){return q.bereik!=null;}).length,mp=c.posts.filter(function(q){return q.plaatje;}).length;
@@ -331,6 +331,22 @@ function startVolgers(){
   });
 }
 // Echte nieuwe volgers (alleen Instagram, laatste 30 dagen). Geeft true als de grafiek hiermee is getekend.
+var ontvCache={};
+function ontvolgdOphalen(a,P){
+  var k=a.id+'|'+P[0]+'|'+P[1];
+  if(ontvCache[k]!==undefined)return;
+  ontvCache[k]='laden';
+  api('/tools/api/meta/ontvolgd?account='+encodeURIComponent(a.realId)+'&van='+P[0]+'&tot='+P[1])
+    .then(function(d){ontvCache[k]=d;})
+    .catch(function(e){ontvCache[k]={fout:'aanvraag: '+(e&&e.message)};})
+    .then(function(){teken();});
+}
+function ontvolgdTekst(a,P){
+  var d=ontvCache[a.id+'|'+P[0]+'|'+P[1]];
+  if(d===undefined||d==='laden')return 'laden…';
+  if(d.fout)return 'FOUT ('+(d.meta&&d.meta.code?'Meta code '+d.meta.code+(d.meta.subcode?'/'+d.meta.subcode:''):d.fout)+')';
+  return 'totaal '+d.totaal+'; '+(d.delen||[]).map(function(x){return x.naam+'='+x.waarde;}).join(', ');
+}
 function volgersTonen(lijst,P){
   var ig=lijst.filter(function(a){return a.echt&&a.bron==='instagram';});
   var t1=document.getElementById('t1'),t1s=document.getElementById('t1s');
@@ -481,7 +497,7 @@ function teken(){
     mid.appendChild(ti);mid.appendChild(wie);mid.appendChild(ci);
     rij.appendChild(nr);rij.appendChild(pl);rij.appendChild(mid);box.appendChild(rij);
   });
-  if(echtAcc)ophalen(lijst);
+  if(echtAcc){ophalen(lijst);lijst.forEach(function(a){if(a.echt&&a.bron==='instagram')ontvolgdOphalen(a,P);});}
   controle();
 }
 teken();

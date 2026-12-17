@@ -265,6 +265,28 @@ export const koppelingen = {
       }
     }
 
+    // /tools/api/meta/ontvolgd?account=<instagram-id>&van=YYYY-MM-DD&tot=YYYY-MM-DD: hoeveel accounts
+    // volgden en ontvolgden in die periode (de laatste 30 dagen). We geven door wat Meta noemt en telt.
+    if (rest[0] === "ontvolgd") {
+      try {
+        const q = new URL(request.url).searchParams;
+        const id = q.get("account") || "";
+        const van = Date.parse(`${q.get("van")}T00:00:00Z`);
+        const tot = Date.parse(`${q.get("tot")}T00:00:00Z`);
+        if (!/^\d{5,25}$/.test(id) || !(van > 0) || !(tot > van)) return Response.json({ fout: "Geef account, van en tot mee." }, { status: 422 });
+        const a = await haal(`/${id}/insights?metric=follows_and_unfollows&period=day&metric_type=total_value&breakdown=follow_type&since=${Math.floor(van / 1000)}&until=${Math.floor(tot / 1000)}`, env);
+        if (!a.ok) return Response.json({ fout: "De koppeling gaf een fout: " + a.status + ".", status: a.status, meta: foutcode(a.json) });
+        const tv = a.json?.data?.[0]?.total_value;
+        const delen = (tv?.breakdowns?.[0]?.results || []).map((r) => ({
+          naam: String(r.dimension_values?.[0] ?? "").slice(0, 40),
+          waarde: Number.isFinite(r.value) ? r.value : null,
+        }));
+        return Response.json({ totaal: Number.isFinite(tv?.value) ? tv.value : null, delen });
+      } catch (e) {
+        return Response.json({ fout: "Er ging iets mis bij het ophalen.", status: 502, soort: String(e?.name || "fout").slice(0, 40) });
+      }
+    }
+
     // POST /tools/api/meta/bewaar: schrijft de nieuwe volgers per dag van alle Instagram-accounts in de
     // kluis. Alleen getallen. De pagina doet dit bij elk bezoek, en de showroom ook elke nacht.
     if (rest[0] === "bewaar") {
