@@ -68,6 +68,20 @@
   .splitbalk i { display:block; height:100%; }
   .dagen { display:flex; align-items:flex-end; gap:6px; height:100px; border-bottom:1px solid var(--lijn); }
   .dagen div { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; font-size:11px; color:var(--tekst-zacht); height:100%; }
+  .dagen div { position:relative; cursor:default; }
+  .dagen div:hover::after { content:attr(data-tip); position:absolute; bottom:calc(100% + 4px); left:50%; transform:translateX(-50%); background:var(--zwart); color:var(--wit); font-size:12px; white-space:nowrap; padding:4px 10px; z-index:5; }
+  .uren { display:flex; align-items:flex-end; gap:2px; height:100px; border-bottom:1px solid var(--lijn); }
+  .uren div { flex:1; position:relative; display:flex; flex-direction:column; justify-content:flex-end; height:100%; cursor:default; }
+  .uren i { display:block; width:100%; background:#d9c9a6; }
+  .uren .top i, .uren div:hover i { background:var(--goud); }
+  .uren div:hover::after { content:attr(data-tip); position:absolute; bottom:calc(100% + 4px); left:50%; transform:translateX(-50%); background:var(--zwart); color:var(--wit); font-size:12px; white-space:nowrap; padding:4px 10px; z-index:5; }
+  .uren div:nth-last-child(-n+6):hover::after { left:auto; right:0; transform:none; }
+  .uren div:nth-child(-n+5):hover::after { left:0; transform:none; }
+  .uurlabels { display:flex; gap:2px; font-size:11px; color:var(--tekst-zacht); margin-top:4px; }
+  .uurlabels span { flex:1; text-align:left; white-space:nowrap; }
+  .dagen div:nth-last-child(-n+3):hover::after { left:auto; right:0; transform:none; }
+  .dagen div:nth-child(-n+1):hover::after { left:0; transform:none; }
+  .dagen div:hover i { background:var(--goud); }
   .dagen i { display:block; width:100%; max-width:40px; background:#d9c9a6; margin-top:3px; }
   .dagen .top i { background:var(--goud); }
   .leeg { border-top:1px solid var(--lijn); padding-top:12px; color:var(--tekst-zacht); }
@@ -107,7 +121,7 @@
     <div class="blok" style="margin-top:24px;"><h3>Profielactiviteit</h3><div class="tegels" id="as_profiel"></div></div>
     <div class="blok" style="margin-top:20px;"><h3>Wie bereik je?</h3><div id="as_split"></div></div>
     <div class="twee">
-      <div class="blok"><h3>Leeftijd van je volgers</h3><div id="as_leeftijd"></div></div>
+      <div class="blok"><h3>Leeftijd van je volgers</h3><div id="as_leeftijd"></div><h3 style="margin-top:26px;">Meest actieve tijden van je volgers</h3><div class="uren" id="as_uren"></div><div class="uurlabels" id="as_uurlabels"></div><div id="as_uurtekst" style="font-size:13px;color:var(--tekst-zacht);margin-top:8px;"></div></div>
       <div class="blok"><h3>Man en vrouw</h3><div id="as_gender"></div><h3 style="margin-top:26px;">Meest actieve dagen van je volgers</h3><div class="dagen" id="as_dagen"></div><div id="as_tijd" style="font-size:13px;color:var(--tekst-zacht);margin-top:8px;"></div></div>
     </div>
 
@@ -206,8 +220,13 @@ function statistieken(lijst,f){
   splitbalk(ge,[man,100-man],['#257de0','#ee7fac'],'Man '+Math.round(man)+'% · Vrouw '+Math.round(100-man)+'%');
   var dg=document.getElementById('as_dagen');dg.textContent='';
   var dm=dag.map(function(v){return v/w;});var mx=Math.max.apply(null,dm);var top=dm.indexOf(mx);
-  dm.forEach(function(v,i){var c=document.createElement('div');if(i===top)c.className='top';var h=document.createElement('i');h.style.height=Math.round(v/mx*70)+'px';var n=document.createElement('span');n.textContent=dagN[i];c.appendChild(h);c.appendChild(n);dg.appendChild(c);});
-  document.getElementById('as_tijd').textContent='Drukste dag: '+dagL[top]+'. Meestal het drukst rond '+as[grootste.id].uur+'.';
+  dm.forEach(function(v,i){var c=document.createElement('div');if(i===top)c.className='top';var tip=dagL[i]+': '+nf(Math.round(v/100*w*0.4))+' actieve volgers';c.setAttribute('data-tip',tip);c.title=tip;var h=document.createElement('i');h.style.height=Math.round(v/mx*70)+'px';var n=document.createElement('span');n.textContent=dagN[i];c.appendChild(h);c.appendChild(n);dg.appendChild(c);});
+  document.getElementById('as_tijd').textContent='Drukste dag: '+dagL[top]+'.';
+  var uu=[];for(var h=0;h<24;h++){var s=0;lijst.forEach(function(a){var pk=parseInt(as[a.id].uur,10);s+=(18+82*Math.exp(-Math.pow(h-pk,2)/18)+25*Math.exp(-Math.pow(h-12.5,2)/8))*a.vol;});uu.push(s/w);}
+  var um=Math.max.apply(null,uu);var ut=uu.indexOf(um);
+  var ub=document.getElementById('as_uren');ub.textContent='';var ul=document.getElementById('as_uurlabels');ul.textContent='';
+  uu.forEach(function(v,h){var c=document.createElement('div');if(h===ut)c.className='top';var tip=(h<10?'0':'')+h+':00 - '+((h+1)%24<10?'0':'')+((h+1)%24)+':00: '+nf(Math.round(v/um*w*0.12))+' actieve volgers';c.setAttribute('data-tip',tip);c.title=tip;var b=document.createElement('i');b.style.height=Math.round(v/um*85)+'px';c.appendChild(b);ub.appendChild(c);var l=document.createElement('span');l.textContent=h%3===0?h:'';ul.appendChild(l);});
+  document.getElementById('as_uurtekst').textContent='Drukste uur: '+(ut<10?'0':'')+ut+':00 tot '+((ut+1)%24<10?'0':'')+((ut+1)%24)+':00.';
 }
 var kolommen=[['Bereik',4],['Weergaven',5],['Likes',6],['Reacties',7],['Opgeslagen',8]];
 var gekozen='alle', sortKol=4, mnd=10, week=false;
