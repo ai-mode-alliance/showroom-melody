@@ -114,7 +114,7 @@
 
     <div class="tegels">
       <div class="tegel"><div class="k">Totaal volgers nu</div><div class="g" id="t0"></div></div>
-      <div class="tegel"><div class="k">Nieuwe volgers <span class="vb">Voorbeeld</span></div><div class="g" id="t1"></div></div>
+      <div class="tegel"><div class="k">Nieuwe volgers <span class="vb" id="vb1">Voorbeeld</span></div><div class="g" id="t1"></div><div class="k" id="t1s" style="margin-top:2px;"></div></div>
       <div class="tegel"><div class="k">Bereik</div><div class="g" id="t2"></div></div>
       <div class="tegel"><div class="k">Weergaven</div><div class="g" id="t3"></div></div>
       <div class="tegel"><div class="k">Likes</div><div class="g" id="t4"></div></div>
@@ -131,7 +131,7 @@
       <div class="blok"><h3>Man en vrouw</h3><div id="as_gender"></div><h3 style="margin-top:26px;">Meest actieve dagen van je volgers</h3><div class="dagen" id="as_dagen"></div><div id="as_tijd" style="font-size:13px;color:var(--tekst-zacht);margin-top:8px;"></div></div>
     </div>
 
-    <h2>Nieuwe volgers per maand</h2> <span class="vb">Voorbeeld</span>
+    <h2 id="volgkop">Nieuwe volgers per maand</h2> <span class="vb" id="vb2">Voorbeeld</span>
     <div class="staven" id="staven"></div>
     <div class="maanden" id="maanden"></div>
 
@@ -268,6 +268,7 @@ function startAccounts(){
     echtAcc=acc.some(function(a){return a.echt;});
     if(!echtAcc)meld('De echte accounts zijn niet gevonden. Je ziet voorbeeldcijfers.');
     teken();
+    if(echtAcc)startVolgers();
   }).catch(function(){meld('De echte cijfers konden niet worden opgehaald. Je ziet voorbeeldcijfers (verzonnen).');});
 }
 function ophalen(lijst){
@@ -298,7 +299,7 @@ function controle(){
   var el=document.getElementById('controle');if(!el)return;
   var P=periode(),regels=[];
   acc.forEach(function(a){
-    if(!a.echt)return;if(a.geenPosts){regels.push(a.naam+': posts bewust niet opgehaald (alleen volgers)');return;}
+    if(!a.echt)return;if(a.bron==='instagram')regels.push(a.naam+' nieuwe volgers: '+(a.vdagen?a.vdagen.length+' dagen ('+(a.vdagen.length?a.vdagen[0].datum+' t/m '+a.vdagen[a.vdagen.length-1].datum:'leeg')+')':(a.vfout?'FOUT ('+a.vfout+')':'laden…')));if(a.geenPosts){regels.push(a.naam+': posts bewust niet opgehaald (alleen volgers)');return;}
     var c=cache[a.id+'|'+P[0]+'|'+P[1]];
     if(!c){regels.push(a.naam+': laden…');return;}
     var n=c.posts.length,mb=c.posts.filter(function(q){return q.bereik!=null;}).length,mp=c.posts.filter(function(q){return q.plaatje;}).length;
@@ -316,6 +317,52 @@ function haalPlaatje(u){
     .then(function(d){plCache[u]=(d&&d.plaatje)||null;if(!plCache[u])plFout.push(d&&d.status!==undefined?'status '+d.status+(d.soort?' ('+d.soort+')':''):'leeg antwoord');})
     .catch(function(e){plCache[u]=null;plFout.push('aanvraag mislukt: '+(e&&e.message));})
     .then(function(){delete plBezig[u];teken();});
+}
+function startVolgers(){
+  acc.forEach(function(a){
+    if(!(a.echt&&a.bron==='instagram'))return;
+    api('/tools/api/meta/volgers?account='+encodeURIComponent(a.realId))
+      .then(function(d){
+        if(d&&d.dagen)a.vdagen=d.dagen;
+        else a.vfout=(d&&d.meta&&d.meta.code?'Meta code '+d.meta.code+(d.meta.subcode?'/'+d.meta.subcode:''):'status '+(d&&d.status));
+      })
+      .catch(function(e){a.vfout='aanvraag: '+(e&&e.message);})
+      .then(function(){a.vklaar=true;teken();});
+  });
+}
+// Echte nieuwe volgers (alleen Instagram, laatste 30 dagen). Geeft true als de grafiek hiermee is getekend.
+function volgersTonen(lijst,P){
+  var ig=lijst.filter(function(a){return a.echt&&a.bron==='instagram';});
+  var t1=document.getElementById('t1'),t1s=document.getElementById('t1s');
+  var st=document.getElementById('staven'),mm=document.getElementById('maanden'),kopje=document.getElementById('volgkop');
+  if(!echtAcc)return false;
+  document.getElementById('vb1').style.display='none';document.getElementById('vb2').style.display='none';
+  kopje.textContent='Nieuwe volgers per dag (laatste 30 dagen)';
+  st.textContent='';mm.textContent='';
+  function bericht(t,kort){t1.textContent='–';t1s.textContent=kort;var e=document.createElement('div');e.className='leeg';e.textContent=t;st.style.height='auto';st.appendChild(e);}
+  if(!ig.length){bericht('Voor Facebook zijn nieuwe volgers hier niet beschikbaar. Kies een Instagram-account.','niet beschikbaar voor Facebook');return true;}
+  if(ig.some(function(a){return !a.vklaar;})){t1.textContent='…';t1s.textContent='';return true;}
+  var goed=ig.filter(function(a){return a.vdagen;});
+  if(!goed.length){bericht('De nieuwe volgers konden niet worden opgehaald.','niet beschikbaar');return true;}
+  var som={},eerste='9999';
+  goed.forEach(function(a){a.vdagen.forEach(function(x){if(x.datum<eerste)eerste=x.datum;som[x.datum]=(som[x.datum]||0)+(x.waarde||0);});});
+  var datums=Object.keys(som).sort();
+  var opm=lijst.some(function(a){return a.bron==='facebook';})||goed.length<ig.length?' · alleen Instagram':'';
+  var dekt=eerste<=P[0];
+  var s=0;datums.forEach(function(d){if(d>=P[0]&&d<P[1])s+=som[d];});
+  if(dekt){t1.textContent=(s>=0?'+':'')+nf(s);t1s.textContent=(week?'afgelopen 7 dagen':lang[mnd])+opm;}
+  else{t1.textContent='–';t1s.textContent='Meta geeft alleen de laatste 30 dagen'+opm;}
+  var max=Math.max.apply(null,datums.map(function(d){return Math.abs(som[d]);}))||1;
+  st.style.height='';
+  datums.forEach(function(d,i){
+    var v=som[d];
+    var q=document.createElement('div');q.className='staaf'+(d>=P[0]&&d<P[1]?' aan':'');
+    q.title=d.slice(8)+' '+kort[parseInt(d.slice(5,7),10)-1]+': '+(v>=0?'+':'')+v;
+    var h=document.createElement('i');h.style.height=Math.max(2,Math.round(Math.abs(v)/max*110))+'px';
+    q.appendChild(h);st.appendChild(q);
+    var m=document.createElement('span');m.textContent=(i%5===0)?(d.slice(8)+' '+kort[parseInt(d.slice(5,7),10)-1]):'';mm.appendChild(m);
+  });
+  return true;
 }
 function zoek(id){return acc.filter(function(a){return a.id===id;})[0];}
 
@@ -368,10 +415,11 @@ function teken(){
   document.getElementById('t6s').textContent="DM's "+nf(dmI)+' · Messenger '+nf(dmF);
   statistieken(lijst,f);
 
-  var data=basis.map(function(v){return Math.round(v*aandeel);});
+  var echteVolgers=volgersTonen(lijst,P);
+  var data=echteVolgers?[]:basis.map(function(v){return Math.round(v*aandeel);});
   var max=Math.max.apply(null,data)||1;
-  var st=document.getElementById('staven');st.textContent='';
-  var mm=document.getElementById('maanden');mm.textContent='';
+  var st=document.getElementById('staven');var mm=document.getElementById('maanden');
+  if(!echteVolgers){st.textContent='';mm.textContent='';}
   data.forEach(function(v,i){
     var s=document.createElement('div');s.className='staaf'+(i===mnd?' aan':'');
     var n=document.createElement('span');n.textContent=nf(v);

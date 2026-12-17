@@ -203,6 +203,28 @@ export const koppelingen = {
       }
     }
 
+    // /tools/api/meta/volgers?account=<instagram-id>: nieuwe volgers per dag, de laatste 29 dagen
+    // (verder terug geeft Meta ze niet). Alleen Instagram. Foutcodes van Meta komen alleen als getal mee.
+    if (rest[0] === "volgers") {
+      try {
+        const id = new URL(request.url).searchParams.get("account") || "";
+        if (!/^\d{5,25}$/.test(id)) return Response.json({ fout: "Geef een account mee." }, { status: 422 });
+        const tot = Math.floor(Date.now() / 1000);
+        const sinds = tot - 29 * 86400;
+        const a = await haal(`/${id}/insights?metric=follower_count&period=day&since=${sinds}&until=${tot}`, env);
+        if (!a.ok) return Response.json({ fout: "De koppeling gaf een fout: " + a.status + ".", status: a.status, meta: foutcode(a.json) });
+        const waarden = a.json?.data?.[0]?.values || [];
+        // Meta zet de waarde op het einde van de dag erna: we trekken een dag af.
+        const dagen = waarden.map((w) => ({
+          datum: new Date(Date.parse(w.end_time) - 86400000).toISOString().slice(0, 10),
+          waarde: Number.isFinite(w.value) ? w.value : null,
+        }));
+        return Response.json({ dagen });
+      } catch (e) {
+        return Response.json({ fout: "Er ging iets mis bij het ophalen.", status: 502, soort: String(e?.name || "fout").slice(0, 40) });
+      }
+    }
+
     // /tools/api/meta/plaatje?url=<adres van het plaatje>: haalt een plaatje van Instagram of Facebook op
     // en geeft het als tekst door (een data-adres), zodat de browser het niet zelf bij Meta hoeft te halen.
     // Alleen adressen van de plaatjesservers van Meta zijn toegestaan; de sleutel gaat hier niet mee.
