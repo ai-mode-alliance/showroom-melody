@@ -366,7 +366,18 @@ function volgersTonen(lijst,P){
   var opm=lijst.some(function(a){return a.bron==='facebook';})||goed.length<ig.length?' · alleen Instagram':'';
   var dekt=eerste<=P[0];
   var s=0;datums.forEach(function(d){if(d>=P[0]&&d<P[1])s+=som[d];});
-  if(dekt){t1.textContent=(s>=0?'+':'')+nf(s);t1s.textContent=(week?'afgelopen 7 dagen':lang[mnd])+opm;}
+  if(dekt){
+    t1.textContent=(s>=0?'+':'')+nf(s);
+    var ontv=0,ontvOk=true;
+    goed.forEach(function(a){
+      var d=ontvCache[a.id+'|'+P[0]+'|'+P[1]];
+      if(!d||d==='laden'||d.fout){ontvOk=false;return;}
+      var n=(d.delen||[]).filter(function(x){return x.naam==='NON_FOLLOWER';})[0];
+      if(!n||n.waarde==null)ontvOk=false;else ontv+=n.waarde;
+    });
+    var netto=s-ontv;
+    t1s.textContent=(week?'afgelopen 7 dagen':lang[mnd])+(ontvOk?' · ontvolgd '+nf(ontv)+' · netto '+(netto>=0?'+':'')+nf(netto):'')+opm;
+  }
   else{t1.textContent='–';t1s.textContent='daar is nog niets van bewaard (Meta geeft 30 dagen)'+opm;}
   var maandStand=datums.length>35;
   kopje.textContent=maandStand?'Nieuwe volgers per maand':'Nieuwe volgers per dag (laatste 30 dagen)';
