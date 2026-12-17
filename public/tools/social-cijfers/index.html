@@ -140,6 +140,7 @@
     <div id="top"></div>
 
     <p class="noot">Bereik, weergaven, likes en reacties zijn opgeteld uit de posts van de gekozen periode (hoogstens 100 per account). Het totale bereik is het bereik van alle posts bij elkaar: iemand die drie posts ziet, telt dus drie keer mee. Bij Facebook geeft Meta soms minder cijfers door. Onderdelen met het label Voorbeeld zijn nog verzonnen.</p>
+    <details style="margin-top:20px;font-size:13px;color:var(--tekst-zacht);"><summary>Controle (voor als iets niet klopt)</summary><pre id="controle" style="white-space:pre-wrap;font:inherit;margin:8px 0 0;"></pre></details>
   </main>
 
   <footer>Showroom van Melody · Content Marketeer Konijnendijk Mode</footer>
@@ -290,13 +291,28 @@ function ophalen(lijst){
     pagina('',1).then(function(){delete bezig[k];teken();});
   });
 }
-var plCache={},plBezig={};
+var plCache={},plBezig={},plFout=[];
+function controle(){
+  var el=document.getElementById('controle');if(!el)return;
+  var P=periode(),regels=[];
+  acc.forEach(function(a){
+    if(!a.echt)return;
+    var c=cache[a.id+'|'+P[0]+'|'+P[1]];
+    if(!c){regels.push(a.naam+': laden…');return;}
+    var n=c.posts.length,mb=c.posts.filter(function(q){return q.bereik!=null;}).length,mp=c.posts.filter(function(q){return q.plaatje;}).length;
+    var d=c.posts.map(function(q){return String(q.datum).slice(0,10);}).sort();
+    regels.push(a.naam+': '+n+' posts'+(n?' ('+d[0]+' t/m '+d[n-1]+')':'')+', '+mb+' met bereik, '+mp+' met plaatje'+(c.meer?', meer dan 100':'')+(c.fout?', FOUT bij ophalen':''));
+  });
+  var ok=0,mis=0;Object.keys(plCache).forEach(function(k){if(plCache[k])ok++;else mis++;});
+  regels.push('Plaatjes: '+ok+' geladen, '+mis+' mislukt'+(plFout.length?' ('+plFout.slice(0,3).join('; ')+')':''));
+  el.textContent=regels.join('\n');
+}
 function haalPlaatje(u){
   if(!u||plCache[u]!==undefined||plBezig[u])return;
   plBezig[u]=true;
   api('/tools/api/meta/plaatje?url='+encodeURIComponent(u))
-    .then(function(d){plCache[u]=(d&&d.plaatje)||null;})
-    .catch(function(){plCache[u]=null;})
+    .then(function(d){plCache[u]=(d&&d.plaatje)||null;if(!plCache[u])plFout.push(d&&d.status!==undefined?'status '+d.status+(d.soort?' ('+d.soort+')':''):'leeg antwoord');})
+    .catch(function(e){plCache[u]=null;plFout.push('aanvraag mislukt: '+(e&&e.message));})
     .then(function(){delete plBezig[u];teken();});
 }
 function zoek(id){return acc.filter(function(a){return a.id===id;})[0];}
@@ -398,6 +414,7 @@ function teken(){
     rij.appendChild(nr);rij.appendChild(pl);rij.appendChild(mid);box.appendChild(rij);
   });
   if(echtAcc)ophalen(lijst);
+  controle();
 }
 teken();
 startAccounts();

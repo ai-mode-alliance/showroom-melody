@@ -211,9 +211,9 @@ export const koppelingen = {
         if (!goed) return Response.json({ fout: "Geen geldig plaatje." }, { status: 422 });
         const r = await fetch(u.toString(), { headers: { Accept: "image/*" }, redirect: "manual" });
         const soort = (r.headers.get("Content-Type") || "").split(";")[0].trim();
-        if (!r.ok || !soort.startsWith("image/")) return Response.json({ plaatje: null });
+        if (!r.ok || !soort.startsWith("image/")) return Response.json({ plaatje: null, status: r.status, soort: soort.slice(0, 40) });
         const buf = new Uint8Array(await r.arrayBuffer());
-        if (buf.length > 1500000) return Response.json({ plaatje: null });
+        if (buf.length > 1500000) return Response.json({ plaatje: null, status: "te groot", grootte: buf.length });
         let s = "";
         for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000));
         return Response.json({ plaatje: `data:${soort};base64,${btoa(s)}` });
