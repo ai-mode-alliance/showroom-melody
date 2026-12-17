@@ -313,6 +313,42 @@ export const koppelingen = {
       }
     }
 
+    // /tools/api/meta/proef?account=<instagram-id>&van=YYYY-MM-DD&tot=YYYY-MM-DD: een paar andere cijfers van
+    // Meta, alleen om te vergelijken met Instagram Insights (zichtbaar in het controleblok). Alleen getallen.
+    if (rest[0] === "proef") {
+      try {
+        const q = new URL(request.url).searchParams;
+        const id = q.get("account") || "";
+        const van = Date.parse(`${q.get("van")}T00:00:00Z`);
+        const tot = Date.parse(`${q.get("tot")}T00:00:00Z`);
+        if (!/^\d{5,25}$/.test(id) || !(van > 0) || !(tot > van)) return Response.json({ fout: "Geef account, van en tot mee." }, { status: 422 });
+        const bereik = `since=${Math.floor(van / 1000)}&until=${Math.floor(tot / 1000)}`;
+        const lijst = [
+          ["profile_links_taps", "&breakdown=contact_button_type"],
+          ["reach", ""],
+          ["reach", "&breakdown=follow_type"],
+          ["accounts_engaged", ""],
+          ["total_interactions", ""],
+          ["profile_views", "&breakdown=follow_type"],
+        ];
+        const uit = [];
+        for (const [m, extra] of lijst) {
+          const a = await haal(`/${id}/insights?metric=${m}&period=day&metric_type=total_value${extra}&${bereik}`, env);
+          const tv = a.json?.data?.[0]?.total_value;
+          uit.push({
+            metric: m + (extra ? "+" + extra.split("=")[1] : ""),
+            ok: a.ok,
+            waarde: Number.isFinite(tv?.value) ? tv.value : null,
+            delen: (tv?.breakdowns?.[0]?.results || []).map((r) => ({ naam: String(r.dimension_values?.[0] ?? "").slice(0, 40), waarde: Number.isFinite(r.value) ? r.value : null })),
+            meta: a.ok ? null : foutcode(a.json),
+          });
+        }
+        return Response.json({ uit });
+      } catch (e) {
+        return Response.json({ fout: "Er ging iets mis bij het ophalen.", status: 502, soort: String(e?.name || "fout").slice(0, 40) });
+      }
+    }
+
     // /tools/api/meta/ontvolgd?account=<instagram-id>&van=YYYY-MM-DD&tot=YYYY-MM-DD: hoeveel accounts
     // volgden en ontvolgden in die periode (de laatste 30 dagen). We geven door wat Meta noemt en telt.
     if (rest[0] === "ontvolgd") {

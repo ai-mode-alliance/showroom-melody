@@ -299,7 +299,7 @@ function controle(){
   var el=document.getElementById('controle');if(!el)return;
   var P=periode(),regels=[];
   acc.forEach(function(a){
-    if(!a.echt)return;if(a.bron==='instagram')regels.push(a.naam+' nieuwe volgers: '+(a.vdagen?a.vdagen.length+' dagen ('+(a.vdagen.length?a.vdagen[0].datum+' t/m '+a.vdagen[a.vdagen.length-1].datum:'leeg')+'); laatste 10 dagen: '+a.vdagen.slice(-10).map(function(x){return x.datum.slice(5)+'='+x.waarde;}).join(', '):(a.vfout?'FOUT ('+a.vfout+')':'laden…')));if(a.bron==='instagram')regels.push(a.naam+' per dag (profielbezoeken / tikken op link): '+profDagen[a.id]);if(a.bron==='instagram')regels.push(a.naam+' profielactiviteit ('+P[0]+' t/m '+P[1]+'): '+profielTekst(a,P));if(a.bron==='instagram')regels.push(a.naam+' ontvolgd (proef, '+P[0]+' t/m '+P[1]+'): '+ontvolgdTekst(a,P));if(a.geenPosts){regels.push(a.naam+': posts bewust niet opgehaald (alleen volgers)');return;}
+    if(!a.echt)return;if(a.bron==='instagram')regels.push(a.naam+' nieuwe volgers: '+(a.vdagen?a.vdagen.length+' dagen ('+(a.vdagen.length?a.vdagen[0].datum+' t/m '+a.vdagen[a.vdagen.length-1].datum:'leeg')+'); laatste 10 dagen: '+a.vdagen.slice(-10).map(function(x){return x.datum.slice(5)+'='+x.waarde;}).join(', '):(a.vfout?'FOUT ('+a.vfout+')':'laden…')));if(a.bron==='instagram')regels.push(a.naam+' proef ('+P[0]+' t/m '+P[1]+'): '+proefCache[a.id+'|'+P[0]+'|'+P[1]]);if(a.bron==='instagram')regels.push(a.naam+' per dag (profielbezoeken / tikken op link): '+profDagen[a.id]);if(a.bron==='instagram')regels.push(a.naam+' profielactiviteit ('+P[0]+' t/m '+P[1]+'): '+profielTekst(a,P));if(a.bron==='instagram')regels.push(a.naam+' ontvolgd (proef, '+P[0]+' t/m '+P[1]+'): '+ontvolgdTekst(a,P));if(a.geenPosts){regels.push(a.naam+': posts bewust niet opgehaald (alleen volgers)');return;}
     var c=cache[a.id+'|'+P[0]+'|'+P[1]];
     if(!c){regels.push(a.naam+': laden…');return;}
     var n=c.posts.length,mb=c.posts.filter(function(q){return q.bereik!=null;}).length,mp=c.posts.filter(function(q){return q.plaatje;}).length;
@@ -354,6 +354,16 @@ function profielDagenOphalen(a){
   api('/tools/api/meta/profieldagen?account='+encodeURIComponent(a.realId))
     .then(function(d){profDagen[a.id]=d&&d.dagen?d.dagen.map(function(x){return x.datum.slice(5)+': '+x.profile_views+' / '+x.website_clicks;}).join(' | '):'geen antwoord';})
     .catch(function(e){profDagen[a.id]='FOUT '+(e&&e.message);})
+    .then(function(){teken();});
+}
+var proefCache={};
+function proefOphalen(a,P){
+  var k=a.id+'|'+P[0]+'|'+P[1];
+  if(proefCache[k]!==undefined)return;
+  proefCache[k]='laden';
+  api('/tools/api/meta/proef?account='+encodeURIComponent(a.realId)+'&van='+P[0]+'&tot='+P[1])
+    .then(function(d){proefCache[k]=d&&d.uit?d.uit.map(function(x){return x.metric+'='+(x.ok?(x.waarde!=null?x.waarde:'')+(x.delen.length?' ['+x.delen.map(function(y){return y.naam+':'+y.waarde;}).join(', ')+']':''):'FOUT'+(x.meta&&x.meta.code?' '+x.meta.code+(x.meta.subcode?'/'+x.meta.subcode:''):''));}).join(' ; '):'geen antwoord';})
+    .catch(function(e){proefCache[k]='FOUT '+(e&&e.message);})
     .then(function(){teken();});
 }
 var profCache={};
@@ -562,7 +572,7 @@ function teken(){
     mid.appendChild(ti);mid.appendChild(wie);mid.appendChild(ci);
     rij.appendChild(nr);rij.appendChild(pl);rij.appendChild(mid);box.appendChild(rij);
   });
-  if(echtAcc){ophalen(lijst);lijst.forEach(function(a){if(a.echt&&a.bron==='instagram')ontvolgdOphalen(a,P);profielOphalen(a,P);profielDagenOphalen(a);});}
+  if(echtAcc){ophalen(lijst);lijst.forEach(function(a){if(a.echt&&a.bron==='instagram')ontvolgdOphalen(a,P);profielOphalen(a,P);profielDagenOphalen(a);proefOphalen(a,P);});}
   controle();
 }
 teken();
