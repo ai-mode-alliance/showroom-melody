@@ -88,9 +88,50 @@ function foutcode(json) {
   return e ? { code: Number(e.code) || null, subcode: Number(e.error_subcode) || null } : null;
 }
 
+// Nieuwe volgers per dag van een Instagram-account, zoals Meta ze geeft (de laatste 29 dagen).
+// Geeft { ok, dagen: {"2026-12-16": 3, ...} } of { ok: false, fout: {...alleen cijfers...} }.
+async function volgersVanMeta(id, env) {
+  const tot = Math.floor(Date.now() / 1000);
+  const a = await haal(`/${id}/insights?metric=follower_count&period=day&since=${tot - 29 * 86400}&until=${tot}`, env);
+  if (!a.ok) return { ok: false, dagen: {}, fout: { fout: "De koppeling gaf een fout: " + a.status + ".", status: a.status, meta: foutcode(a.json) } };
+  const dagen = {};
+  for (const w of a.json?.data?.[0]?.values || []) {
+    // Meta zet de waarde op het einde van de dag erna: we trekken een dag af.
+    if (Number.isFinite(w.value)) dagen[new Date(Date.parse(w.end_time) - 86400000).toISOString().slice(0, 10)] = w.value;
+  }
+  return { ok: true, dagen };
+}
+
+// De kluis (Cloudflare KV): per Instagram-account een lijstje datum -> aantal nieuwe volgers.
+async function leesKluis(env, id) {
+  if (!env.KLUIS) return {};
+  try { return (await env.KLUIS.get(`volgers:${id}`, "json"))?.dagen || {}; } catch { return {}; }
+}
+
+// Schrijft de volgers van alle Instagram-accounts in de kluis (bestaande dagen blijven, nieuwe komen
+// erbij, dagen die Meta opnieuw geeft worden bijgewerkt). Geeft alleen aantallen terug.
+export async function bewaarVolgers(env) {
+  if (!env.KLUIS) return { bewaard: false, reden: "geen kluis" };
+  if (!env.KOPPEL_META) return { bewaard: false, reden: "geen sleutel" };
+  const lijst = await haal(`/me/accounts?fields=instagram_business_account{id}&limit=50`, env);
+  if (!lijst.ok) return { bewaard: false, reden: "accounts", meta: foutcode(lijst.json) };
+  const ids = (lijst.json?.data || []).map((p) => p.instagram_business_account?.id).filter(Boolean);
+  const uitkomst = [];
+  for (const id of ids) {
+    const vers = await volgersVanMeta(id, env);
+    if (!vers.ok) { uitkomst.push({ account: id, ok: false, meta: vers.fout.meta }); continue; }
+    const samen = { ...(await leesKluis(env, id)), ...vers.dagen };
+    await env.KLUIS.put(`volgers:${id}`, JSON.stringify({ dagen: samen }));
+    uitkomst.push({ account: id, ok: true, dagen: Object.keys(samen).length });
+  }
+  return { bewaard: true, uitkomst };
+}
+
 export const koppelingen = {
   meta: async (request, env, rest) => {
-    if (request.method !== "GET") return Response.json({ fout: "Alleen lezen." }, { status: 405 });
+    if (request.method !== "GET" && !(request.method === "POST" && rest[0] === "bewaar")) {
+      return Response.json({ fout: "Alleen lezen." }, { status: 405 });
+    }
     if (!env.KOPPEL_META) return Response.json({ fout: "De Meta-sleutel ontbreekt." }, { status: 500 });
 
     // /tools/api/meta/accounts: welke Facebook-pagina's en Instagram-accounts de sleutel kan lezen.
@@ -203,26 +244,28 @@ export const koppelingen = {
       }
     }
 
-    // /tools/api/meta/volgers?account=<instagram-id>: nieuwe volgers per dag, de laatste 29 dagen
-    // (verder terug geeft Meta ze niet). Alleen Instagram. Foutcodes van Meta komen alleen als getal mee.
+    // /tools/api/meta/volgers?account=<instagram-id>: nieuwe volgers per dag. Meta geeft alleen de laatste
+    // 29 dagen; wat de kluis (env.KLUIS) eerder bewaarde komt erbij. Dit leest alleen, het bewaart niets.
     if (rest[0] === "volgers") {
       try {
         const id = new URL(request.url).searchParams.get("account") || "";
         if (!/^\d{5,25}$/.test(id)) return Response.json({ fout: "Geef een account mee." }, { status: 422 });
-        const tot = Math.floor(Date.now() / 1000);
-        const sinds = tot - 29 * 86400;
-        const a = await haal(`/${id}/insights?metric=follower_count&period=day&since=${sinds}&until=${tot}`, env);
-        if (!a.ok) return Response.json({ fout: "De koppeling gaf een fout: " + a.status + ".", status: a.status, meta: foutcode(a.json) });
-        const waarden = a.json?.data?.[0]?.values || [];
-        // Meta zet de waarde op het einde van de dag erna: we trekken een dag af.
-        const dagen = waarden.map((w) => ({
-          datum: new Date(Date.parse(w.end_time) - 86400000).toISOString().slice(0, 10),
-          waarde: Number.isFinite(w.value) ? w.value : null,
-        }));
-        return Response.json({ dagen });
+        const vers = await volgersVanMeta(id, env);
+        const bewaard = await leesKluis(env, id);
+        if (!vers.ok && !Object.keys(bewaard).length) return Response.json(vers.fout);
+        const samen = { ...bewaard, ...vers.dagen };
+        const dagen = Object.keys(samen).sort().map((d) => ({ datum: d, waarde: samen[d] }));
+        return Response.json({ dagen, bewaard: Object.keys(bewaard).length, kluis: Boolean(env.KLUIS) });
       } catch (e) {
         return Response.json({ fout: "Er ging iets mis bij het ophalen.", status: 502, soort: String(e?.name || "fout").slice(0, 40) });
       }
+    }
+
+    // POST /tools/api/meta/bewaar: schrijft de nieuwe volgers per dag van alle Instagram-accounts in de
+    // kluis. Alleen getallen. De pagina doet dit bij elk bezoek, en de showroom ook elke nacht.
+    if (rest[0] === "bewaar") {
+      if (request.method !== "POST") return Response.json({ fout: "Gebruik POST." }, { status: 405 });
+      return Response.json(await bewaarVolgers(env));
     }
 
     // /tools/api/meta/plaatje?url=<adres van het plaatje>: haalt een plaatje van Instagram of Facebook op

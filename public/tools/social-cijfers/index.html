@@ -268,7 +268,7 @@ function startAccounts(){
     echtAcc=acc.some(function(a){return a.echt;});
     if(!echtAcc)meld('De echte accounts zijn niet gevonden. Je ziet voorbeeldcijfers.');
     teken();
-    if(echtAcc)startVolgers();
+    if(echtAcc){fetch('/tools/api/meta/bewaar',{method:'POST',credentials:'same-origin'}).catch(function(){}).then(startVolgers);}
   }).catch(function(){meld('De echte cijfers konden niet worden opgehaald. Je ziet voorbeeldcijfers (verzonnen).');});
 }
 function ophalen(lijst){
@@ -351,7 +351,25 @@ function volgersTonen(lijst,P){
   var dekt=eerste<=P[0];
   var s=0;datums.forEach(function(d){if(d>=P[0]&&d<P[1])s+=som[d];});
   if(dekt){t1.textContent=(s>=0?'+':'')+nf(s);t1s.textContent=(week?'afgelopen 7 dagen':lang[mnd])+opm;}
-  else{t1.textContent='–';t1s.textContent='Meta geeft alleen de laatste 30 dagen'+opm;}
+  else{t1.textContent='–';t1s.textContent='daar is nog niets van bewaard (Meta geeft 30 dagen)'+opm;}
+  var maandStand=datums.length>35;
+  kopje.textContent=maandStand?'Nieuwe volgers per maand':'Nieuwe volgers per dag (laatste 30 dagen)';
+  if(maandStand){
+    var pm={};datums.forEach(function(d){var k=d.slice(0,7);pm[k]=(pm[k]||0)+som[d];});
+    var ks=Object.keys(pm).sort();
+    var mx=Math.max.apply(null,ks.map(function(k){return Math.abs(pm[k]);}))||1;
+    st.style.height='';
+    ks.forEach(function(k){
+      var mi=parseInt(k.slice(5,7),10)-1,deel=(k+'-01')<eerste;
+      var q=document.createElement('div');q.className='staaf'+(!week&&mi===mnd&&k.slice(0,4)==='2026'?' aan':'');
+      q.title=lang[mi]+': '+(pm[k]>=0?'+':'')+pm[k]+(deel?' (de maand is maar gedeeltelijk bewaard)':'');
+      var n=document.createElement('span');n.textContent=(pm[k]>=0?'+':'')+nf(pm[k])+(deel?'*':'');
+      var h=document.createElement('i');h.style.height=Math.max(2,Math.round(Math.abs(pm[k])/mx*110))+'px';
+      q.appendChild(n);q.appendChild(h);st.appendChild(q);
+      var m=document.createElement('span');m.textContent=kort[mi];mm.appendChild(m);
+    });
+    return true;
+  }
   var max=Math.max.apply(null,datums.map(function(d){return Math.abs(som[d]);}))||1;
   st.style.height='';
   datums.forEach(function(d,i){

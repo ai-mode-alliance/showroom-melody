@@ -15,9 +15,16 @@
 // alleen als het slot aan staat: zonder wachtwoord weigert de Worker ze, ook als Cloudflare nog een
 // oude sleutel bewaart.
 
-import { koppelingen } from "./koppelingen.js";
+import { koppelingen, bewaarVolgers } from "./koppelingen.js";
 
 export default {
+  // Elke nacht (zie "triggers" in wrangler.jsonc): bewaart de nieuwe volgers per dag in de kluis.
+  // Alleen als het slot aan staat, net als bij de koppelingen zelf.
+  async scheduled(controller, env, ctx) {
+    if (!env.TOOL_WACHTWOORD || env.SLOT === "uit") return;
+    ctx.waitUntil(bewaarVolgers(env).catch(() => {}));
+  },
+
   async fetch(request, env) {
     const pad = new URL(request.url).pathname;
     if (!isTool(pad)) {

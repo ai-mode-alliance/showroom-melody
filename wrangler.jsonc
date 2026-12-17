@@ -5,6 +5,11 @@
   // worker.js is het slot op de tools (alles onder /tools/). Hij kijkt bij elk bezoek eerst mee
   // en laat de rest van de showroom gewoon door.
   "main": "worker.js",
+  // De kluis: een kleine bewaarplek (Cloudflare KV) voor getallen, bijvoorbeeld nieuwe volgers per dag.
+  // Cloudflare maakt hem zelf aan bij het online zetten. Er staan geen sleutels of teksten in.
+  "kv_namespaces": [{ "binding": "KLUIS" }],
+  // Elke nacht om 03:15 (UTC) wordt de Worker wakker om de kluis bij te werken.
+  "triggers": { "crons": ["15 3 * * *"] },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
