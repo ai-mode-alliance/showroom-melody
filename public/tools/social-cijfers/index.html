@@ -299,7 +299,7 @@ function controle(){
   var el=document.getElementById('controle');if(!el)return;
   var P=periode(),regels=[];
   acc.forEach(function(a){
-    if(!a.echt)return;if(a.bron==='instagram')regels.push(a.naam+' nieuwe volgers: '+(a.vdagen?a.vdagen.length+' dagen ('+(a.vdagen.length?a.vdagen[0].datum+' t/m '+a.vdagen[a.vdagen.length-1].datum:'leeg')+')':(a.vfout?'FOUT ('+a.vfout+')':'laden…')));if(a.geenPosts){regels.push(a.naam+': posts bewust niet opgehaald (alleen volgers)');return;}
+    if(!a.echt)return;if(a.bron==='instagram')regels.push(a.naam+' nieuwe volgers: '+(a.vdagen?a.vdagen.length+' dagen ('+(a.vdagen.length?a.vdagen[0].datum+' t/m '+a.vdagen[a.vdagen.length-1].datum:'leeg')+'); laatste 10 dagen: '+a.vdagen.slice(-10).map(function(x){return x.datum.slice(5)+'='+x.waarde;}).join(', '):(a.vfout?'FOUT ('+a.vfout+')':'laden…')));if(a.geenPosts){regels.push(a.naam+': posts bewust niet opgehaald (alleen volgers)');return;}
     var c=cache[a.id+'|'+P[0]+'|'+P[1]];
     if(!c){regels.push(a.naam+': laden…');return;}
     var n=c.posts.length,mb=c.posts.filter(function(q){return q.bereik!=null;}).length,mp=c.posts.filter(function(q){return q.plaatje;}).length;
