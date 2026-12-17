@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Social cijfers · Showroom van Melody</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=REM:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --zwart:#000; --wit:#fff; --grijs:#f4f2ee; --lijn:#e4e0d8; --goud:#b08a4a; --tekst-zacht:#5c5750; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"REM",system-ui,sans-serif; font-size:15px; line-height:1.6; color:var(--zwart); background:var(--wit); }
+  .balk { background:var(--grijs); border-bottom:1px solid var(--lijn); text-align:center; font-size:11px; letter-spacing:.08em; text-transform:uppercase; padding:8px 16px; color:var(--tekst-zacht); }
+  .voorbeeld { background:#fbf3e4; color:#7a5a1f; text-align:center; font-size:13px; font-weight:500; padding:8px 16px; border-bottom:1px solid var(--lijn); }
+  header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; padding:18px 40px; border-bottom:1px solid var(--lijn); }
+  .logo { background:var(--zwart); color:var(--wit); padding:10px 18px; text-align:center; line-height:1.1; text-decoration:none; }
+  .logo strong { display:block; font-size:20px; font-weight:300; letter-spacing:.06em; }
+  .logo span { font-size:7px; letter-spacing:.22em; text-transform:uppercase; }
+  nav a { color:var(--zwart); text-decoration:none; font-size:12px; font-weight:500; letter-spacing:.06em; text-transform:uppercase; }
+  nav a:hover { color:var(--goud); }
+  main { max-width:1000px; margin:0 auto; padding:40px 24px 64px; }
+  h1 { font-size:clamp(26px,4vw,40px); font-weight:300; margin:0 0 4px; }
+  .sub { color:var(--tekst-zacht); margin:0 0 28px; }
+  h2 { font-size:13px; letter-spacing:.2em; text-transform:uppercase; font-weight:700; margin:36px 0 14px; padding-bottom:10px; border-bottom:2px solid var(--zwart); display:inline-block; }
+  .keuze { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px; }
+  .keuze button, .sorteer button { font:inherit; font-size:13px; background:var(--wit); border:1px solid var(--lijn); padding:6px 14px; border-radius:20px; cursor:pointer; display:inline-flex; align-items:center; gap:8px; }
+  .keuze button.aan, .sorteer button.aan { border-color:var(--zwart); box-shadow:inset 0 0 0 1px var(--zwart); }
+  .keuze button.uit { opacity:.5; cursor:not-allowed; }
+  .keuze button.acc { padding:4px 14px 4px 4px; }
+  .rondje { display:inline-flex; align-items:center; justify-content:center; border-radius:50%; color:#fff; font-weight:500; flex:none; }
+  label { font-size:13px; color:var(--tekst-zacht); }
+  select { font:inherit; font-size:14px; padding:6px 10px; border:1px solid var(--lijn); background:var(--wit); }
+  .tegels { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+  .tegel { background:var(--grijs); padding:16px; }
+  .tegel .k { font-size:12px; color:var(--tekst-zacht); letter-spacing:.04em; }
+  .tegel .g { font-size:26px; font-weight:500; }
+  .staven { display:flex; align-items:flex-end; gap:8px; height:170px; border-bottom:1px solid var(--lijn); padding-top:20px; }
+  .staaf { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; font-size:11px; color:var(--tekst-zacht); }
+  .staaf i { display:block; width:100%; max-width:34px; background:#d9c9a6; margin-top:4px; }
+  .staaf.aan i { background:var(--goud); }
+  .maanden { display:flex; gap:8px; font-size:12px; color:var(--tekst-zacht); margin-top:4px; }
+  .maanden span { flex:1; text-align:center; }
+  .sorteer { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:6px; font-size:13px; color:var(--tekst-zacht); }
+  .rij { display:flex; align-items:center; gap:14px; padding:12px 0; border-top:1px solid var(--lijn); }
+  .nr { width:18px; color:var(--tekst-zacht); }
+  .plaatje { width:54px; height:72px; background:var(--grijs); border:1px solid var(--lijn); display:flex; align-items:center; justify-content:center; color:var(--tekst-zacht); flex:none; font-size:18px; }
+  .rij .titel { font-weight:500; }
+  .rij .wie { display:flex; align-items:center; gap:6px; font-size:13px; color:var(--tekst-zacht); margin-top:2px; }
+  .cijfers { display:flex; flex-wrap:wrap; gap:2px 16px; font-size:13px; color:var(--tekst-zacht); margin-top:6px; }
+  .cijfers b { color:var(--zwart); font-weight:700; }
+  .kalender { border:1px solid var(--lijn); border-left:3px solid var(--goud); padding:12px 16px; margin-bottom:16px; }
+  .kalender .kk { font-size:12px; letter-spacing:.12em; text-transform:uppercase; font-weight:700; color:var(--goud); margin-bottom:6px; }
+  .kalender .ev { display:flex; gap:12px; font-size:14px; padding:2px 0; }
+  .kalender .ev .dt { width:64px; color:var(--tekst-zacht); flex:none; }
+  .kalender .ev .tag { font-size:11px; color:var(--tekst-zacht); border:1px solid var(--lijn); border-radius:10px; padding:0 8px; margin-left:8px; }
+  .maanden span.punt::after { content:""; display:block; width:5px; height:5px; border-radius:50%; background:var(--goud); margin:2px auto 0; }
+  .leeg { border-top:1px solid var(--lijn); padding-top:12px; color:var(--tekst-zacht); }
+  .noot { font-size:13px; color:var(--tekst-zacht); margin-top:20px; }
+  footer { background:var(--zwart); color:var(--wit); text-align:center; font-size:12px; letter-spacing:.08em; padding:28px 16px; }
+</style>
+</head>
+<body>
+  <div class="balk">Showroom · Tools van de Claude Code-reeks</div>
+  <div class="voorbeeld">Voorbeeldgegevens, verzonnen</div>
+  <header>
+    <a class="logo" href="/"><strong>konijnendijk</strong><span>Your personal fashion store</span></a>
+    <nav><a href="/">← Terug naar de showroom</a></nav>
+  </header>
+
+  <main>
+    <h1>Social cijfers</h1>
+    <p class="sub">Instagram en Facebook van Konijnendijk Mode, op één plek.</p>
+
+    <div class="keuze" id="accounts"></div>
+    <div class="keuze"><label for="maand">Maand</label><select id="maand"></select></div>
+
+    <div class="kalender" id="kalender"></div>
+
+    <div class="tegels">
+      <div class="tegel"><div class="k">Totaal volgers nu</div><div class="g" id="t0"></div></div>
+      <div class="tegel"><div class="k">Nieuwe volgers</div><div class="g" id="t1"></div></div>
+      <div class="tegel"><div class="k">Bereik</div><div class="g" id="t2"></div></div>
+      <div class="tegel"><div class="k">Weergaven</div><div class="g" id="t3"></div></div>
+      <div class="tegel"><div class="k">Likes</div><div class="g" id="t4"></div></div>
+      <div class="tegel"><div class="k">Reacties</div><div class="g" id="t5"></div></div>
+      <div class="tegel"><div class="k">Berichten ontvangen</div><div class="g" id="t6"></div><div class="k" id="t6s" style="margin-top:2px;"></div></div>
+    </div>
+
+    <h2>Nieuwe volgers per maand</h2>
+    <div class="staven" id="staven"></div>
+    <div class="maanden" id="maanden"></div>
+
+    <h2 id="kop">Beste video's en posts</h2>
+    <div class="sorteer" id="sorteer"></div>
+    <div id="top"></div>
+
+    <p class="noot">Het totale bereik is het bereik van alle posts bij elkaar. Iemand die drie posts ziet, telt dus drie keer mee.</p>
+  </main>
+
+  <footer>Showroom van Melody · Content Marketeer Konijnendijk Mode</footer>
+
+<script>
+var acc=[
+ {id:'mode',naam:'Mode',ini:'M',kleur:'#257de0',vol:12400,aandeel:0.523,ok:true,tot:[480000,860000,31000,2100],dm:5400,kanaal:'ig'},
+ {id:'heren',naam:'Heren',ini:'H',kleur:'#6a4ce2',vol:4900,aandeel:0.205,ok:true,tot:[165000,290000,10500,640],dm:1900,kanaal:'ig'},
+ {id:'tailor',naam:'The Tailor',ini:'T',kleur:'#888780',vol:0,aandeel:0,ok:false,tot:[0,0,0,0],dm:0,kanaal:'ig'},
+ {id:'fb',naam:'Facebook',ini:'F',kleur:'#00b894',vol:9080,aandeel:0.159,ok:true,tot:[62000,85000,3200,260],dm:2300,kanaal:'fb'}];
+var basis=[400,400,490,410,730,430,310,490,590,560,880,440];
+var som=basis.reduce(function(a,b){return a+b;},0);
+var kort=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+var lang=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
+var posts=[
+ ['mode','Zomerjurk try-on','19 mei','Video',64800,119500,4760,388,1840],
+ ['mode','Black Friday haul','27 nov','Video',48500,87300,3420,261,1210],
+ ['mode','Linnen overhemd, drie looks','29 apr','Video',41200,72600,2890,201,980],
+ ['mode','Trenchcoat check','18 mrt','Video',33800,58400,2010,142,690],
+ ['mode','Gebreide trui: 4 manieren','6 okt','Video',30900,53800,1960,117,720],
+ ['heren','Blazer op 3 manieren','3 feb','Video',28700,49200,1650,98,520],
+ ['heren','Stoere laarzen stylen','10 sep','Video',26400,45900,1720,89,580],
+ ['heren','Back to work outfits','12 aug','Video',22600,39200,1380,70,510],
+ ['heren','Sinterklaas cadeautips','4 nov','Video',18700,31600,1240,83,390],
+ ['heren','Wol of kasjmier? Zo kies je','22 okt','Foto',4100,5300,350,24,97],
+ ['fb','Black Friday: ons aanbod','20 nov','Foto',5200,7100,260,22,14],
+ ['fb','Zomerjurken nu binnen','26 mei','Foto',3600,4700,190,14,11],
+ ['fb','Kerstopenstelling','8 dec','Foto',3100,4000,150,12,8],
+ ['mode','Kerstoutfits in 3 stappen','11 dec','Video',9800,16400,610,38,240],
+ ['heren','Kerstdiner: wat trek je aan?','15 dec','Video',7200,12100,470,29,180],
+ ['fb','Open tot 21:00 op koopavond','12 dec','Foto',1900,2400,80,6,3]];
+var kalender=[
+ [['1 jan','Nieuwjaar','Feestdag'],['5 jan','Winteruitverkoop','Winkelmoment']],
+ [['14 feb','Valentijnsdag','Winkelmoment'],['15 feb','Carnaval','Feestdag']],
+ [['8 mrt','Internationale Vrouwendag','Dag'],['20 mrt','Begin van de lente','Winkelmoment']],
+ [['5 apr','Pasen','Feestdag'],['27 apr','Koningsdag','Feestdag']],
+ [['10 mei','Moederdag','Winkelmoment'],['14 mei','Hemelvaart','Feestdag'],['24 mei','Pinksteren','Feestdag']],
+ [['21 jun','Vaderdag','Winkelmoment'],['21 jun','Begin van de zomer','Winkelmoment']],
+ [['1 jul','Start zomersale','Winkelmoment'],['18 jul','Begin zomervakantie (regio\'s verschillen)','Dag']],
+ [['24 aug','Terug naar school en werk','Winkelmoment']],
+ [['15 sep','Prinsjesdag','Dag'],['23 sep','Begin van de herfst','Winkelmoment']],
+ [['17 okt','Herfstvakantie (regio\'s verschillen)','Dag'],['31 okt','Halloween','Winkelmoment']],
+ [['11 nov','Singles Day','Winkelmoment'],['27 nov','Black Friday','Winkelmoment'],['30 nov','Cyber Monday','Winkelmoment']],
+ [['5 dec','Sinterklaas','Winkelmoment'],['25 dec','Eerste kerstdag','Feestdag'],['31 dec','Oudejaarsavond','Feestdag']]];
+var kolommen=[['Bereik',4],['Weergaven',5],['Likes',6],['Reacties',7],['Opgeslagen',8]];
+var gekozen='alle', sortKol=4, mnd=10, week=false;
+
+function nf(n){return n.toLocaleString('nl-NL');}
+function rondje(a,s){var d=document.createElement('span');d.className='rondje';d.textContent=a.ini;d.style.cssText='width:'+s+'px;height:'+s+'px;background:'+a.kleur+';font-size:'+Math.round(s*0.45)+'px;';return d;}
+function zoek(id){return acc.filter(function(a){return a.id===id;})[0];}
+
+var sel=document.getElementById('maand');
+lang.forEach(function(m,i){var o=document.createElement('option');o.value=i;o.textContent=m+' 2026'+(i===10?' (afgelopen maand)':'');sel.appendChild(o);});
+var ow=document.createElement('option');ow.value='w';ow.textContent='afgelopen 7 dagen (11 t/m 17 december)';sel.insertBefore(ow,sel.firstChild);
+sel.value=10;
+sel.onchange=function(){if(sel.value==='w'){week=true;mnd=11;}else{week=false;mnd=parseInt(sel.value,10);}teken();};
+
+function teken(){
+  var bar=document.getElementById('accounts');bar.textContent='';
+  var alle=document.createElement('button');alle.textContent='Alle accounts';if(gekozen==='alle')alle.className='aan';alle.onclick=function(){gekozen='alle';teken();};bar.appendChild(alle);
+  acc.forEach(function(a){
+    var b=document.createElement('button');b.className='acc'+(gekozen===a.id?' aan':'')+(a.ok?'':' uit');
+    b.appendChild(rondje(a,26));var t=document.createElement('span');t.textContent=a.naam+(a.ok?'':' (geen toegang)');b.appendChild(t);
+    if(a.ok)b.onclick=function(){gekozen=a.id;teken();};
+    bar.appendChild(b);
+  });
+  var lijst=acc.filter(function(a){return a.ok&&(gekozen==='alle'||a.id===gekozen);});
+  var vol=0,aandeel=0,tot=[0,0,0,0];
+  lijst.forEach(function(a){vol+=a.vol;aandeel+=a.aandeel;for(var i=0;i<4;i++)tot[i]+=a.tot[i];});
+  var f=week?0.021:basis[mnd]/som;
+  document.getElementById('t0').textContent=nf(vol);
+  document.getElementById('t1').textContent='+'+nf(Math.round(week?basis[11]*aandeel*7/31:basis[mnd]*aandeel));
+  for(var i=0;i<4;i++)document.getElementById('t'+(i+2)).textContent=nf(Math.round(tot[i]*f));
+  var dmI=0,dmF=0;lijst.forEach(function(a){if(a.kanaal==='ig')dmI+=a.dm;else dmF+=a.dm;});
+  dmI=Math.round(dmI*f);dmF=Math.round(dmF*f);
+  document.getElementById('t6').textContent=nf(dmI+dmF);
+  document.getElementById('t6s').textContent="DM's "+nf(dmI)+' · Messenger '+nf(dmF);
+
+  var data=basis.map(function(v){return Math.round(v*aandeel);});
+  var max=Math.max.apply(null,data)||1;
+  var st=document.getElementById('staven');st.textContent='';
+  var mm=document.getElementById('maanden');mm.textContent='';
+  data.forEach(function(v,i){
+    var s=document.createElement('div');s.className='staaf'+(i===mnd?' aan':'');
+    var n=document.createElement('span');n.textContent=nf(v);
+    var h=document.createElement('i');h.style.height=Math.round(v/max*110)+'px';
+    s.appendChild(n);s.appendChild(h);st.appendChild(s);
+    var m=document.createElement('span');m.textContent=kort[i];m.title=kalender[i].map(function(e){return e[1];}).join(', ');if(kalender[i].length)m.className='punt';mm.appendChild(m);
+  });
+  var kb=document.getElementById('kalender');kb.textContent='';
+  var kk=document.createElement('div');kk.className='kk';kk.textContent=week?'Op de kalender: december (deze week en daarna)':'Op de kalender in '+lang[mnd];kb.appendChild(kk);
+  kalender[mnd].forEach(function(e){var r=document.createElement('div');r.className='ev';var d=document.createElement('span');d.className='dt';d.textContent=e[0];var n=document.createElement('span');n.textContent=e[1];var t=document.createElement('span');t.className='tag';t.textContent=e[2];n.appendChild(t);r.appendChild(d);r.appendChild(n);kb.appendChild(r);});
+
+  document.getElementById('kop').textContent=week?"Beste video's en posts van de afgelopen 7 dagen":"Beste video's en posts in "+lang[mnd];
+  var sb=document.getElementById('sorteer');sb.textContent='Sorteer op:';
+  kolommen.forEach(function(o){var b=document.createElement('button');b.textContent=o[0];if(o[1]===sortKol)b.className='aan';b.onclick=function(){sortKol=o[1];teken();};sb.appendChild(b);});
+
+  var ids=lijst.map(function(a){return a.id;});
+  var top=posts.filter(function(p){return ids.indexOf(p[0])>-1&&(week?(p[2].split(' ')[1]==='dec'&&parseInt(p[2],10)>=11&&parseInt(p[2],10)<=17):p[2].split(' ')[1]===kort[mnd]);})
+    .sort(function(x,y){return y[sortKol]-x[sortKol];}).slice(0,5);
+  var box=document.getElementById('top');box.textContent='';
+  if(!top.length){var e=document.createElement('div');e.className='leeg';e.textContent='Geen posts in deze maand.';box.appendChild(e);}
+  top.forEach(function(p,i){
+    var a=zoek(p[0]);
+    var rij=document.createElement('div');rij.className='rij';
+    var nr=document.createElement('span');nr.className='nr';nr.textContent=i+1;
+    var pl=document.createElement('div');pl.className='plaatje';pl.textContent=p[3]==='Video'?'▶':'▣';
+    var mid=document.createElement('div');mid.style.flex='1';
+    var ti=document.createElement('div');ti.className='titel';ti.textContent=p[1];
+    var wie=document.createElement('div');wie.className='wie';wie.appendChild(rondje(a,16));
+    var wt=document.createElement('span');wt.textContent=a.naam+' · '+p[3]+' · '+p[2];wie.appendChild(wt);
+    var ci=document.createElement('div');ci.className='cijfers';
+    kolommen.forEach(function(o){var s=document.createElement('span');var l=document.createTextNode(o[0]+' ');s.appendChild(l);
+      if(o[1]===sortKol){var b=document.createElement('b');b.textContent=nf(p[o[1]]);s.appendChild(b);}else{s.appendChild(document.createTextNode(nf(p[o[1]])));}
+      ci.appendChild(s);});
+    mid.appendChild(ti);mid.appendChild(wie);mid.appendChild(ci);
+    rij.appendChild(nr);rij.appendChild(pl);rij.appendChild(mid);box.appendChild(rij);
+  });
+}
+teken();
+</script>
+</body>
+</html>
