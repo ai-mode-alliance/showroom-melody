@@ -55,6 +55,19 @@
   .kalender .ev .dt { width:64px; color:var(--tekst-zacht); flex:none; }
   .kalender .ev .tag { font-size:11px; color:var(--tekst-zacht); border:1px solid var(--lijn); border-radius:10px; padding:0 8px; margin-left:8px; }
   .maanden span.punt::after { content:""; display:block; width:5px; height:5px; border-radius:50%; background:var(--goud); margin:2px auto 0; }
+  .twee { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:28px; margin-top:20px; }
+  .blok h3 { font-size:12px; letter-spacing:.12em; text-transform:uppercase; font-weight:700; margin:0 0 10px; color:var(--tekst-zacht); }
+  .hrij { display:flex; align-items:center; gap:10px; font-size:13px; margin:6px 0; }
+  .hrij .l { width:84px; flex:none; color:var(--tekst-zacht); }
+  .hrij .b { flex:1; background:var(--grijs); height:10px; }
+  .hrij .b i { display:block; height:100%; background:var(--goud); }
+  .hrij .p { width:42px; text-align:right; flex:none; }
+  .splitbalk { display:flex; height:14px; margin:6px 0 6px; }
+  .splitbalk i { display:block; height:100%; }
+  .dagen { display:flex; align-items:flex-end; gap:6px; height:100px; border-bottom:1px solid var(--lijn); }
+  .dagen div { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; font-size:11px; color:var(--tekst-zacht); height:100%; }
+  .dagen i { display:block; width:100%; max-width:40px; background:#d9c9a6; margin-top:3px; }
+  .dagen .top i { background:var(--goud); }
   .leeg { border-top:1px solid var(--lijn); padding-top:12px; color:var(--tekst-zacht); }
   .noot { font-size:13px; color:var(--tekst-zacht); margin-top:20px; }
   footer { background:var(--zwart); color:var(--wit); text-align:center; font-size:12px; letter-spacing:.08em; padding:28px 16px; }
@@ -85,6 +98,15 @@
       <div class="tegel"><div class="k">Likes</div><div class="g" id="t4"></div></div>
       <div class="tegel"><div class="k">Reacties</div><div class="g" id="t5"></div></div>
       <div class="tegel"><div class="k">Berichten ontvangen</div><div class="g" id="t6"></div><div class="k" id="t6s" style="margin-top:2px;"></div></div>
+    </div>
+
+    <h2>Accountstatistieken</h2>
+    <div class="tegels" id="as_tegels"></div>
+    <div class="blok" style="margin-top:24px;"><h3>Profielactiviteit</h3><div class="tegels" id="as_profiel"></div></div>
+    <div class="blok" style="margin-top:20px;"><h3>Wie bereik je?</h3><div id="as_split"></div></div>
+    <div class="twee">
+      <div class="blok"><h3>Leeftijd van je volgers</h3><div id="as_leeftijd"></div></div>
+      <div class="blok"><h3>Man en vrouw</h3><div id="as_gender"></div><h3 style="margin-top:26px;">Meest actieve dagen van je volgers</h3><div class="dagen" id="as_dagen"></div><div id="as_tijd" style="font-size:13px;color:var(--tekst-zacht);margin-top:8px;"></div></div>
     </div>
 
     <h2>Nieuwe volgers per maand</h2>
@@ -126,7 +148,14 @@ var posts=[
  ['fb','Kerstopenstelling','8 dec','Foto',3100,4000,150,12,8],
  ['mode','Kerstoutfits in 3 stappen','11 dec','Video',9800,16400,610,38,240],
  ['heren','Kerstdiner: wat trek je aan?','15 dec','Video',7200,12100,470,29,180],
- ['fb','Open tot 21:00 op koopavond','12 dec','Foto',1900,2400,80,6,3]];
+ ['fb','Open tot 21:00 op koopavond','12 dec','Foto',1900,2400,80,6,3],
+ ['mode','Cadeautips onder 50 euro','14 dec','Foto',8300,10500,520,31,260],
+ ['fb','Laatste bestelmoment voor kerst','16 dec','Foto',2600,3300,110,9,5],
+ ['mode','Singles Day: 3 deals','11 nov','Video',16200,27800,980,64,310],
+ ['mode','Winterjas inspiratie','18 nov','Video',21400,36900,1530,92,470],
+ ['heren','Black Friday: 5 must-haves','25 nov','Video',14900,25100,1010,57,330],
+ ['mode','Cyber Monday: laatste kans','30 nov','Foto',6100,7800,420,25,66],
+ ['heren','Winter wardrobe checklist','8 nov','Foto',4800,6000,330,19,120]];
 var kalender=[
  [['1 jan','Nieuwjaar','Feestdag'],['5 jan','Winteruitverkoop','Winkelmoment']],
  [['14 feb','Valentijnsdag','Winkelmoment'],['15 feb','Carnaval','Feestdag']],
@@ -140,6 +169,35 @@ var kalender=[
  [['17 okt','Herfstvakantie (regio\'s verschillen)','Dag'],['31 okt','Halloween','Winkelmoment']],
  [['11 nov','Singles Day','Winkelmoment'],['27 nov','Black Friday','Winkelmoment'],['30 nov','Cyber Monday','Winkelmoment']],
  [['5 dec','Sinterklaas','Winkelmoment'],['25 dec','Eerste kerstdag','Feestdag'],['31 dec','Oudejaarsavond','Feestdag']]];
+var as={
+ mode:{pv:38000,kl:2900,volg:38,lft:[1,9,28,30,19,9,4],man:24,st:{'Amsterdam':12,'Rotterdam':9,'Utrecht':8,'Den Haag':7,'Eindhoven':5},dag:[62,66,70,74,81,95,88],uur:'20:00'},
+ heren:{pv:14000,kl:760,volg:34,lft:[1,12,34,28,15,7,3],man:78,st:{'Amsterdam':13,'Rotterdam':10,'Utrecht':8,'Eindhoven':6,'Den Haag':6},dag:[58,64,69,72,80,90,84],uur:'21:00'},
+ fb:{pv:9000,kl:540,volg:55,lft:[0,3,14,27,26,19,11],man:38,st:{'Rotterdam':11,'Utrecht':9,'Den Haag':8,'Amsterdam':7,'Tilburg':5},dag:[55,60,63,68,72,78,70],uur:'19:00'}};
+var lftN=['13-17','18-24','25-34','35-44','45-54','55-64','65+'];
+var dagN=['ma','di','wo','do','vr','za','zo'];
+var dagL=['maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag','zondag'];
+function hrij(box,label,pct,max){var r=document.createElement('div');r.className='hrij';var l=document.createElement('span');l.className='l';l.textContent=label;var b=document.createElement('span');b.className='b';var i=document.createElement('i');i.style.width=Math.round(pct/max*100)+'%';b.appendChild(i);var p=document.createElement('span');p.className='p';p.textContent=Math.round(pct)+'%';r.appendChild(l);r.appendChild(b);r.appendChild(p);box.appendChild(r);}
+function splitbalk(box,delen,kleuren,tekst){var s=document.createElement('div');s.className='splitbalk';delen.forEach(function(d,i){var e=document.createElement('i');e.style.width=d+'%';e.style.background=kleuren[i];s.appendChild(e);});box.appendChild(s);var t=document.createElement('div');t.style.cssText='font-size:13px;color:var(--tekst-zacht);';t.textContent=tekst;box.appendChild(t);}
+function statistieken(lijst,f){
+  var w=0,pv=0,kl=0,bereikt=0,inter=0,volg=0,man=0,lft=[0,0,0,0,0,0,0],dag=[0,0,0,0,0,0,0],st={},grootste=null;
+  lijst.forEach(function(a){var d=as[a.id];if(!grootste||a.vol>grootste.vol)grootste=a;w+=a.vol;pv+=d.pv;kl+=d.kl;bereikt+=a.tot[0]*0.62;inter+=(a.tot[2]+a.tot[3])*0.8;volg+=d.volg*a.vol;man+=d.man*a.vol;for(var i=0;i<7;i++){lft[i]+=d.lft[i]*a.vol;dag[i]+=d.dag[i]*a.vol;}for(var s in d.st){st[s]=(st[s]||0)+d.st[s]*a.vol;}});
+  var tg=document.getElementById('as_tegels');tg.textContent='';
+  function tegels(box,rij){box.textContent='';rij.forEach(function(x){var t=document.createElement('div');t.className='tegel';var k=document.createElement('div');k.className='k';k.textContent=x[0];var g=document.createElement('div');g.className='g';g.textContent=nf(Math.round(x[1]));t.appendChild(k);t.appendChild(g);box.appendChild(t);});}
+  tegels(tg,[['Bereikte accounts',bereikt*f],['Accounts met interactie',inter*f]]);
+  tegels(document.getElementById('as_profiel'),[['Profielbezoeken',pv*f],['Tikken op externe link',kl*f]]);
+  volg=volg/w;man=man/w;
+  var sp=document.getElementById('as_split');sp.textContent='';
+  splitbalk(sp,[volg,100-volg],['#b08a4a','#d3d0c8'],'Volgers '+Math.round(volg)+'% · Geen volgers '+Math.round(100-volg)+'%');
+  var le=document.getElementById('as_leeftijd');le.textContent='';
+  var lm=Math.max.apply(null,lft.map(function(v){return v/w;}));
+  lftN.forEach(function(n,i){hrij(le,n,lft[i]/w,lm);});
+  var ge=document.getElementById('as_gender');ge.textContent='';
+  splitbalk(ge,[man,100-man],['#257de0','#ee7fac'],'Man '+Math.round(man)+'% · Vrouw '+Math.round(100-man)+'%');
+  var dg=document.getElementById('as_dagen');dg.textContent='';
+  var dm=dag.map(function(v){return v/w;});var mx=Math.max.apply(null,dm);var top=dm.indexOf(mx);
+  dm.forEach(function(v,i){var c=document.createElement('div');if(i===top)c.className='top';var h=document.createElement('i');h.style.height=Math.round(v/mx*70)+'px';var n=document.createElement('span');n.textContent=dagN[i];c.appendChild(h);c.appendChild(n);dg.appendChild(c);});
+  document.getElementById('as_tijd').textContent='Drukste dag: '+dagL[top]+'. Meestal het drukst rond '+as[grootste.id].uur+'.';
+}
 var kolommen=[['Bereik',4],['Weergaven',5],['Likes',6],['Reacties',7],['Opgeslagen',8]];
 var gekozen='alle', sortKol=4, mnd=10, week=false;
 
@@ -173,6 +231,7 @@ function teken(){
   dmI=Math.round(dmI*f);dmF=Math.round(dmF*f);
   document.getElementById('t6').textContent=nf(dmI+dmF);
   document.getElementById('t6s').textContent="DM's "+nf(dmI)+' · Messenger '+nf(dmF);
+  statistieken(lijst,f);
 
   var data=basis.map(function(v){return Math.round(v*aandeel);});
   var max=Math.max.apply(null,data)||1;
