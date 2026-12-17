@@ -136,11 +136,10 @@
     <div class="maanden" id="maanden"></div>
 
     <h2 id="kop">Beste video's en posts</h2>
-    <div class="keuze" id="top_accounts"></div>
     <div class="sorteer" id="sorteer"></div>
     <div id="top"></div>
 
-    <p class="noot">Bereik, weergaven, likes en reacties zijn opgeteld uit de posts van de gekozen periode (hoogstens 20 per account). Het totale bereik is het bereik van alle posts bij elkaar: iemand die drie posts ziet, telt dus drie keer mee. Bij Facebook geeft Meta soms minder cijfers door. Onderdelen met het label Voorbeeld zijn nog verzonnen.</p>
+    <p class="noot">Bereik, weergaven, likes en reacties zijn opgeteld uit de posts van de gekozen periode (hoogstens 100 per account). Het totale bereik is het bereik van alle posts bij elkaar: iemand die drie posts ziet, telt dus drie keer mee. Bij Facebook geeft Meta soms minder cijfers door. Onderdelen met het label Voorbeeld zijn nog verzonnen.</p>
   </main>
 
   <footer>Showroom van Melody · Content Marketeer Konijnendijk Mode</footer>
@@ -277,11 +276,28 @@ function ophalen(lijst){
     var k=a.id+'|'+p[0]+'|'+p[1];
     if(cache[k]||bezig[k])return;
     bezig[k]=true;
-    api('/tools/api/meta/posts?account='+encodeURIComponent(a.realId)+'&bron='+a.bron+'&van='+p[0]+'&tot='+p[1])
-      .then(function(d){cache[k]=d&&d.posts?{posts:d.posts,meer:!!d.meer}:{fout:true,posts:[]};})
-      .catch(function(){cache[k]={fout:true,posts:[]};})
-      .then(function(){delete bezig[k];teken();});
+    var alle=[];
+    function pagina(na,n){
+      return api('/tools/api/meta/posts?account='+encodeURIComponent(a.realId)+'&bron='+a.bron+'&van='+p[0]+'&tot='+p[1]+(na?'&na='+encodeURIComponent(na):''))
+        .then(function(d){
+          if(!d||!d.posts)throw new Error('geen posts');
+          alle=alle.concat(d.posts);
+          if(d.volgende&&n<5)return pagina(d.volgende,n+1);
+          cache[k]={posts:alle,meer:!!d.volgende};
+        })
+        .catch(function(){cache[k]={fout:true,posts:alle};});
+    }
+    pagina('',1).then(function(){delete bezig[k];teken();});
   });
+}
+var plCache={},plBezig={};
+function haalPlaatje(u){
+  if(!u||plCache[u]!==undefined||plBezig[u])return;
+  plBezig[u]=true;
+  api('/tools/api/meta/plaatje?url='+encodeURIComponent(u))
+    .then(function(d){plCache[u]=(d&&d.plaatje)||null;})
+    .catch(function(){plCache[u]=null;})
+    .then(function(){delete plBezig[u];teken();});
 }
 function zoek(id){return acc.filter(function(a){return a.id===id;})[0];}
 
@@ -303,7 +319,6 @@ function keuzeBouwen(bar){
 }
 function teken(){
   keuzeBouwen(document.getElementById('accounts'));
-  keuzeBouwen(document.getElementById('top_accounts'));
   var lijst=acc.filter(function(a){return a.ok&&(gekozen==='alle'||a.id===gekozen);});
   var vol=0,aandeel=0,tot=[0,0,0,0];
   lijst.forEach(function(a){vol+=a.vol;aandeel+=a.aandeel;for(var i=0;i<4;i++)tot[i]+=a.tot[i];});
@@ -325,7 +340,7 @@ function teken(){
     var som4=[0,0,0,0];
     echtPosts.forEach(function(p){som4[0]+=p[4]||0;som4[1]+=p[5]||0;som4[2]+=p[6]||0;som4[3]+=p[7]||0;});
     for(var i=0;i<4;i++)document.getElementById('t'+(i+2)).textContent=laadt?'…':nf(som4[i]);
-    meld(foutVlag?'Van een account konden de posts niet worden opgehaald.':(meerVlag?'Let op: er zijn meer dan 20 posts in deze periode. Alleen de nieuwste 20 per account zijn meegeteld.':''));
+    meld(foutVlag?'Van een account konden de posts niet worden opgehaald.':(meerVlag?'Let op: er zijn meer dan 100 posts in deze periode. Alleen de nieuwste 100 per account zijn meegeteld.':''));
   }else{
     for(var i=0;i<4;i++)document.getElementById('t'+(i+2)).textContent=nf(Math.round(tot[i]*f));
   }
@@ -365,7 +380,11 @@ function teken(){
     var rij=document.createElement('div');rij.className='rij';
     var nr=document.createElement('span');nr.className='nr';nr.textContent=i+1;
     var pl=document.createElement('div');pl.className='plaatje';pl.textContent=p[3]==='Video'?'▶':'▣';
-    if(p[9]){var im=document.createElement('img');im.src=p[9];im.alt='';im.referrerPolicy='no-referrer';im.onerror=function(){var q=this.parentNode;if(q)q.textContent='▣';};pl.textContent='';pl.appendChild(im);}
+    if(p[9]){
+      var bron=plCache[p[9]];
+      if(bron){var im=document.createElement('img');im.src=bron;im.alt='';pl.textContent='';pl.appendChild(im);}
+      else if(bron===undefined){haalPlaatje(p[9]);}
+    }
     var mid=document.createElement('div');mid.style.flex='1';
     var ti=document.createElement('div');ti.className='titel';
     if(p[10]){var la=document.createElement('a');la.href=p[10];la.target='_blank';la.rel='noopener noreferrer';la.textContent=p[1];ti.appendChild(la);}else{ti.textContent=p[1];}

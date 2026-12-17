@@ -141,16 +141,22 @@ export const koppelingen = {
         }
         const sinds = Math.floor(van / 1000);
         const tot_s = Math.floor(tot / 1000);
+        const na = q.get("na") || "";
+        if (na && !/^[A-Za-z0-9_=.+\/-]{1,400}$/.test(na)) {
+          return Response.json({ fout: "Dit is geen geldige pagina." }, { status: 422 });
+        }
+        const after = na ? `&after=${encodeURIComponent(na)}` : "";
         const codes = [];
         const merk = (j) => { const c = foutcode(j); if (c) codes.push(c); };
 
         let lijst;
         let meer = false;
+        let volgende = null;
         if (bron === "instagram") {
           const velden = "id,caption,media_type,media_product_type,permalink,timestamp,thumbnail_url,media_url,like_count,comments_count";
-          const a = await haal(`/${id}/media?fields=${velden}&since=${sinds}&until=${tot_s}&limit=20`, env);
+          const a = await haal(`/${id}/media?fields=${velden}&since=${sinds}&until=${tot_s}&limit=20${after}`, env);
           if (!a.ok) return Response.json({ fout: "De koppeling gaf een fout: " + a.status + ".", status: a.status, meta: foutcode(a.json) });
-          meer = Boolean(a.json?.paging?.next);
+          volgende = a.json?.paging?.next ? (a.json?.paging?.cursors?.after ?? null) : null; meer = Boolean(volgende);
           lijst = await Promise.all((a.json?.data || []).map(async (m) => {
             let ins = await haal(`/${m.id}/insights?metric=reach,views,saved,shares`, env);
             if (!ins.ok) { merk(ins.json); ins = await haal(`/${m.id}/insights?metric=reach,saved,shares`, env); }
@@ -170,9 +176,9 @@ export const koppelingen = {
           }));
         } else {
           const velden = "id,message,created_time,permalink_url,full_picture,reactions.summary(true).limit(0),comments.summary(true).limit(0),shares";
-          const a = await haal(`/${id}/posts?fields=${encodeURIComponent(velden)}&since=${sinds}&until=${tot_s}&limit=20`, env);
+          const a = await haal(`/${id}/posts?fields=${encodeURIComponent(velden)}&since=${sinds}&until=${tot_s}&limit=20${after}`, env);
           if (!a.ok) return Response.json({ fout: "De koppeling gaf een fout: " + a.status + ".", status: a.status, meta: foutcode(a.json) });
-          meer = Boolean(a.json?.paging?.next);
+          volgende = a.json?.paging?.next ? (a.json?.paging?.cursors?.after ?? null) : null; meer = Boolean(volgende);
           lijst = await Promise.all((a.json?.data || []).map(async (m) => {
             const ins = await haal(`/${m.id}/insights?metric=post_total_media_view_unique,post_media_view`, env);
             if (!ins.ok) merk(ins.json);
@@ -188,9 +194,31 @@ export const koppelingen = {
             };
           }));
         }
-        return Response.json({ posts: lijst, meer, metaFouten: codes.slice(0, 5) });
+        return Response.json({ posts: lijst, meer, volgende, metaFouten: codes.slice(0, 5) });
       } catch {
         return Response.json({ fout: "Er ging iets mis bij het ophalen." }, { status: 502 });
+      }
+    }
+
+    // /tools/api/meta/plaatje?url=<adres van het plaatje>: haalt een plaatje van Instagram of Facebook op
+    // en geeft het als tekst door (een data-adres), zodat de browser het niet zelf bij Meta hoeft te halen.
+    // Alleen adressen van de plaatjesservers van Meta zijn toegestaan; de sleutel gaat hier niet mee.
+    if (rest[0] === "plaatje") {
+      try {
+        const u = new URL(new URL(request.url).searchParams.get("url") || "");
+        const goed = u.protocol === "https:" &&
+          (u.hostname.endsWith(".cdninstagram.com") || u.hostname.endsWith(".fbcdn.net"));
+        if (!goed) return Response.json({ fout: "Geen geldig plaatje." }, { status: 422 });
+        const r = await fetch(u.toString(), { headers: { Accept: "image/*" }, redirect: "manual" });
+        const soort = (r.headers.get("Content-Type") || "").split(";")[0].trim();
+        if (!r.ok || !soort.startsWith("image/")) return Response.json({ plaatje: null });
+        const buf = new Uint8Array(await r.arrayBuffer());
+        if (buf.length > 1500000) return Response.json({ plaatje: null });
+        let s = "";
+        for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+        return Response.json({ plaatje: `data:${soort};base64,${btoa(s)}` });
+      } catch {
+        return Response.json({ plaatje: null });
       }
     }
 
