@@ -313,6 +313,38 @@ export const koppelingen = {
       }
     }
 
+    // /tools/api/meta/bereik?account=<instagram-id>&van=YYYY-MM-DD&tot=YYYY-MM-DD: bereikte accounts, accounts
+    // met interactie en het bereik gesplitst naar volgers en niet-volgers (de laatste 30 dagen). Alleen getallen.
+    if (rest[0] === "bereik") {
+      try {
+        const q = new URL(request.url).searchParams;
+        const id = q.get("account") || "";
+        const van = Date.parse(`${q.get("van")}T00:00:00Z`);
+        const tot = Date.parse(`${q.get("tot")}T00:00:00Z`);
+        if (!/^\d{5,25}$/.test(id) || !(van > 0) || !(tot > van)) return Response.json({ fout: "Geef account, van en tot mee." }, { status: 422 });
+        const bereik = `since=${Math.floor(van / 1000)}&until=${Math.floor(tot / 1000)}`;
+        const vraag = async (m, extra = "") => {
+          const a = await haal(`/${id}/insights?metric=${m}&period=day&metric_type=total_value${extra}&${bereik}`, env);
+          return { ok: a.ok, tv: a.json?.data?.[0]?.total_value, meta: a.ok ? null : foutcode(a.json) };
+        };
+        const getal = (v) => (Number.isFinite(v) ? v : null);
+        const r = await vraag("reach");
+        const e = await vraag("accounts_engaged");
+        const s = await vraag("reach", "&breakdown=follow_type");
+        const delen = {};
+        for (const x of s.tv?.breakdowns?.[0]?.results || []) delen[String(x.dimension_values?.[0] ?? "")] = getal(x.value);
+        return Response.json({
+          bereikt: getal(r.tv?.value),
+          interactie: getal(e.tv?.value),
+          volgers: delen.FOLLOWER ?? null,
+          nietVolgers: delen.NON_FOLLOWER ?? null,
+          metaFouten: [r.meta, e.meta, s.meta].filter(Boolean),
+        });
+      } catch (e) {
+        return Response.json({ fout: "Er ging iets mis bij het ophalen.", status: 502, soort: String(e?.name || "fout").slice(0, 40) });
+      }
+    }
+
     // /tools/api/meta/proef?account=<instagram-id>&van=YYYY-MM-DD&tot=YYYY-MM-DD: een paar andere cijfers van
     // Meta, alleen om te vergelijken met Instagram Insights (zichtbaar in het controleblok). Alleen getallen.
     if (rest[0] === "proef") {

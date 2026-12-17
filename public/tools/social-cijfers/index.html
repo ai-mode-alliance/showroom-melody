@@ -122,13 +122,13 @@
       <div class="tegel"><div class="k">Berichten ontvangen <span class="vb">Voorbeeld</span></div><div class="g" id="t6"></div><div class="k" id="t6s" style="margin-top:2px;"></div></div>
     </div>
 
-    <h2>Accountstatistieken</h2> <span class="vb">Voorbeeld</span>
+    <h2>Accountstatistieken</h2>
     <div class="tegels" id="as_tegels"></div>
     <div class="blok" style="margin-top:24px;"><h3>Profielactiviteit <span class="vb" id="vbprof">Voorbeeld</span></h3><div class="tegels" id="as_profiel"></div></div>
     <div class="blok" style="margin-top:20px;"><h3>Wie bereik je?</h3><div id="as_split"></div></div>
     <div class="twee">
-      <div class="blok"><h3>Leeftijd van je volgers</h3><div id="as_leeftijd"></div><h3 style="margin-top:26px;">Meest actieve tijden van je volgers</h3><div class="uren" id="as_uren"></div><div class="uurlabels" id="as_uurlabels"></div><div id="as_uurtekst" style="font-size:13px;color:var(--tekst-zacht);margin-top:8px;"></div></div>
-      <div class="blok"><h3>Man en vrouw</h3><div id="as_gender"></div><h3 style="margin-top:26px;">Meest actieve dagen van je volgers</h3><div class="dagen" id="as_dagen"></div><div id="as_tijd" style="font-size:13px;color:var(--tekst-zacht);margin-top:8px;"></div></div>
+      <div class="blok"><h3>Leeftijd van je volgers <span class="vb">Voorbeeld</span></h3><div id="as_leeftijd"></div><h3 style="margin-top:26px;">Meest actieve tijden van je volgers <span class="vb">Voorbeeld</span></h3><div class="uren" id="as_uren"></div><div class="uurlabels" id="as_uurlabels"></div><div id="as_uurtekst" style="font-size:13px;color:var(--tekst-zacht);margin-top:8px;"></div></div>
+      <div class="blok"><h3>Man en vrouw <span class="vb">Voorbeeld</span></h3><div id="as_gender"></div><h3 style="margin-top:26px;">Meest actieve dagen van je volgers <span class="vb">Voorbeeld</span></h3><div class="dagen" id="as_dagen"></div><div id="as_tijd" style="font-size:13px;color:var(--tekst-zacht);margin-top:8px;"></div></div>
     </div>
 
     <h2 id="volgkop">Nieuwe volgers per maand</h2> <span class="vb" id="vb2">Voorbeeld</span>
@@ -366,6 +366,45 @@ function proefOphalen(a,P){
     .catch(function(e){proefCache[k]='FOUT '+(e&&e.message);})
     .then(function(){teken();});
 }
+var bereikCache={};
+function bereikOphalen(a,P){
+  var k=a.id+'|'+P[0]+'|'+P[1];
+  if(bereikCache[k]!==undefined)return;
+  bereikCache[k]='laden';
+  var oud=(Date.now()-Date.parse(P[0]+'T00:00:00Z'))/86400000>30;
+  if(oud){bereikCache[k]={oud:true};return;}
+  api('/tools/api/meta/bereik?account='+encodeURIComponent(a.realId)+'&van='+P[0]+'&tot='+P[1])
+    .then(function(d){bereikCache[k]=d;})
+    .catch(function(e){bereikCache[k]={fout:'aanvraag: '+(e&&e.message)};})
+    .then(function(){teken();});
+}
+// Echte accountstatistieken (alleen Instagram): bereikte accounts, accounts met interactie en de verdeling volgers/niet-volgers.
+function bereikTonen(lijst,P){
+  if(!echtAcc)return;
+  var tg=document.getElementById('as_tegels'),sp=document.getElementById('as_split');
+  var ig=lijst.filter(function(a){return a.echt&&a.bron==='instagram';});
+  tg.textContent='';sp.textContent='';
+  function tegel(k,g,sub){var t=document.createElement('div');t.className='tegel';var kk=document.createElement('div');kk.className='k';kk.textContent=k;var gg=document.createElement('div');gg.className='g';gg.textContent=g;t.appendChild(kk);t.appendChild(gg);if(sub){var s=document.createElement('div');s.className='k';s.style.marginTop='2px';s.textContent=sub;t.appendChild(s);}tg.appendChild(t);}
+  function melding(t){var e=document.createElement('div');e.className='leeg';e.textContent=t;sp.appendChild(e);}
+  function streep(sub){tegel('Bereikte accounts','–',sub);tegel('Accounts met interactie','–',sub);melding(sub);}
+  if(!ig.length){streep('niet beschikbaar voor Facebook');return;}
+  var b=0,ia=0,v=0,nv=0,laadt=false,oud=false,fout=false,heeftSplit=true;
+  ig.forEach(function(a){
+    var d=bereikCache[a.id+'|'+P[0]+'|'+P[1]];
+    if(d===undefined||d==='laden'){laadt=true;return;}
+    if(d.oud){oud=true;return;}
+    if(d.fout||d.bereikt==null){fout=true;return;}
+    b+=d.bereikt||0;ia+=d.interactie||0;
+    if(d.volgers==null||d.nietVolgers==null)heeftSplit=false;else{v+=d.volgers;nv+=d.nietVolgers;}
+  });
+  if(laadt){tegel('Bereikte accounts','…');tegel('Accounts met interactie','…');melding('…');return;}
+  if(oud){streep('Meta geeft alleen de laatste 30 dagen');return;}
+  if(fout){streep('niet beschikbaar');return;}
+  var opm=ig.length>1?'opgeteld per account':'';
+  tegel('Bereikte accounts',nf(b),opm);tegel('Accounts met interactie',nf(ia),opm);
+  if(heeftSplit&&v+nv>0){var pv=v/(v+nv)*100;splitbalk(sp,[pv,100-pv],['#b08a4a','#d3d0c8'],'Volgers '+Math.round(pv)+'% · Geen volgers '+Math.round(100-pv)+'%');}
+  else melding('niet beschikbaar');
+}
 var profCache={};
 function profielOphalen(a,P){
   var k=a.id+'|'+P[0]+'|'+P[1];
@@ -523,6 +562,7 @@ function teken(){
   document.getElementById('t6s').textContent="DM's "+nf(dmI)+' · Messenger '+nf(dmF);
   statistieken(lijst,f);
   profielTonen(lijst,P);
+  bereikTonen(lijst,P);
 
   var echteVolgers=volgersTonen(lijst,P);
   var data=echteVolgers?[]:basis.map(function(v){return Math.round(v*aandeel);});
@@ -572,7 +612,7 @@ function teken(){
     mid.appendChild(ti);mid.appendChild(wie);mid.appendChild(ci);
     rij.appendChild(nr);rij.appendChild(pl);rij.appendChild(mid);box.appendChild(rij);
   });
-  if(echtAcc){ophalen(lijst);lijst.forEach(function(a){if(a.echt&&a.bron==='instagram')ontvolgdOphalen(a,P);profielOphalen(a,P);profielDagenOphalen(a);proefOphalen(a,P);});}
+  if(echtAcc){ophalen(lijst);lijst.forEach(function(a){if(a.echt&&a.bron==='instagram')ontvolgdOphalen(a,P);profielOphalen(a,P);profielDagenOphalen(a);proefOphalen(a,P);bereikOphalen(a,P);});}
   controle();
 }
 teken();
