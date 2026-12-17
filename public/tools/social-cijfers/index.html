@@ -37,6 +37,8 @@
   .tegel .g { font-size:26px; font-weight:500; }
   .staven { display:flex; align-items:flex-end; gap:8px; height:170px; border-bottom:1px solid var(--lijn); padding-top:20px; }
   .staaf { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; font-size:11px; color:var(--tekst-zacht); }
+  .staaf { cursor:pointer; }
+  .staaf:hover i { background:#c5ad7c; }
   .staaf i { display:block; width:100%; max-width:34px; background:#d9c9a6; margin-top:4px; }
   .staaf.aan i { background:var(--goud); }
   .maanden { display:flex; gap:8px; font-size:12px; color:var(--tekst-zacht); margin-top:4px; }
@@ -155,7 +157,16 @@ var posts=[
  ['mode','Winterjas inspiratie','18 nov','Video',21400,36900,1530,92,470],
  ['heren','Black Friday: 5 must-haves','25 nov','Video',14900,25100,1010,57,330],
  ['mode','Cyber Monday: laatste kans','30 nov','Foto',6100,7800,420,25,66],
- ['heren','Winter wardrobe checklist','8 nov','Foto',4800,6000,330,19,120]];
+ ['heren','Winter wardrobe checklist','8 nov','Foto',4800,6000,330,19,120],
+ ['mode','Winteruitverkoop: onze favorieten','6 jan','Video',27300,46100,1580,96,640],
+ ['heren','Warme jassen voor koude dagen','12 jan','Foto',5400,6900,390,21,110],
+ ['fb','Uitverkoop is gestart','5 jan','Foto',3300,4400,140,11,9],
+ ['mode','Zomerse looks voor warme dagen','23 jun','Video',31500,55200,2240,134,910],
+ ['heren','Vaderdag cadeau-ideeën','14 jun','Video',17800,30300,1190,61,350],
+ ['fb','Vaderdag: tips in de winkel','19 jun','Foto',2900,3800,120,10,6],
+ ['mode','Start zomersale: dit pak je','2 jul','Video',36900,64100,2470,158,1020],
+ ['heren','Linnen pak voor op vakantie','9 jul','Video',15200,26400,980,52,300],
+ ['fb','Zomersale: tot 50% korting','3 jul','Foto',3700,4900,170,15,12]];
 var kalender=[
  [['1 jan','Nieuwjaar','Feestdag'],['5 jan','Winteruitverkoop','Winkelmoment']],
  [['14 feb','Valentijnsdag','Winkelmoment'],['15 feb','Carnaval','Feestdag']],
@@ -241,6 +252,7 @@ function teken(){
     var s=document.createElement('div');s.className='staaf'+(i===mnd?' aan':'');
     var n=document.createElement('span');n.textContent=nf(v);
     var h=document.createElement('i');h.style.height=Math.round(v/max*110)+'px';
+    s.onclick=function(){week=false;mnd=i;sel.value=i;teken();};
     s.appendChild(n);s.appendChild(h);st.appendChild(s);
     var m=document.createElement('span');m.textContent=kort[i];m.title=kalender[i].map(function(e){return e[1];}).join(', ');if(kalender[i].length)m.className='punt';mm.appendChild(m);
   });
