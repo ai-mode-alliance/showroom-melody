@@ -64,4 +64,54 @@
 //   },
 // };
 
-export const koppelingen = {};
+// Meta (Instagram en Facebook), alleen lezen. De sleutel is env.KOPPEL_META en gaat nooit mee in een
+// antwoord. We geven alleen een paar vaste velden door (namen, logo's, aantallen), nooit de rest.
+const META = "https://graph.facebook.com/v24.0";
+
+async function meta(pad, env) {
+  return fetch(`${META}${pad}`, {
+    headers: { Authorization: `Bearer ${env.KOPPEL_META}`, Accept: "application/json" },
+  });
+}
+
+export const koppelingen = {
+  meta: async (request, env, rest) => {
+    if (request.method !== "GET") return Response.json({ fout: "Alleen lezen." }, { status: 405 });
+    if (!env.KOPPEL_META) return Response.json({ fout: "De Meta-sleutel ontbreekt." }, { status: 500 });
+
+    // /tools/api/meta/accounts: welke Facebook-pagina's en Instagram-accounts de sleutel kan lezen.
+    if (rest[0] === "accounts") {
+      const velden =
+        "name,fan_count,followers_count,picture{url}," +
+        "instagram_business_account{id,username,name,followers_count,media_count,profile_picture_url}";
+      const antwoord = await meta(`/me/accounts?fields=${encodeURIComponent(velden)}&limit=50`, env);
+      if (!antwoord.ok) return new Response(null, { status: antwoord.status === 200 ? 502 : antwoord.status });
+      const { data = [] } = await antwoord.json();
+      const accounts = [];
+      for (const p of data) {
+        accounts.push({
+          bron: "facebook",
+          id: p.id,
+          naam: p.name,
+          volgers: p.followers_count ?? p.fan_count ?? null,
+          logo: p.picture?.data?.url ?? null,
+        });
+        const ig = p.instagram_business_account;
+        if (ig) {
+          accounts.push({
+            bron: "instagram",
+            id: ig.id,
+            naam: ig.username ?? ig.name,
+            volgers: ig.followers_count ?? null,
+            berichten: ig.media_count ?? null,
+            logo: ig.profile_picture_url ?? null,
+            hoortBijPagina: p.id,
+          });
+        }
+      }
+      return Response.json({ accounts });
+    }
+
+    return Response.json({ fout: "Dit onderdeel bestaat niet." }, { status: 404 });
+  },
+};
