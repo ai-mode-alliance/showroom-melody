@@ -249,7 +249,7 @@ function datumKort(s){var d=new Date(String(s).replace(/([+-]\d\d)(\d\d)$/,'$1:$
 function iso(d){return d.toISOString().slice(0,10);}
 function periode(){
   var d1,d2;
-  if(week){var n=new Date();var t=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate());d1=new Date(t-6*86400000);d2=new Date(t+86400000);}
+  if(week){var n=new Date();var t=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate());d1=new Date(t-7*86400000);d2=new Date(t);}
   else{d1=new Date(Date.UTC(2026,mnd,1));d2=new Date(Date.UTC(2026,mnd+1,1));}
   return [iso(d1),iso(d2)];
 }
@@ -457,7 +457,7 @@ function zoek(id){return acc.filter(function(a){return a.id===id;})[0];}
 
 var sel=document.getElementById('maand');
 lang.forEach(function(m,i){var o=document.createElement('option');o.value=i;o.textContent=m+' 2026'+(i===10?' (afgelopen maand)':'');sel.appendChild(o);});
-var ow=document.createElement('option');ow.value='w';(function(){var n=new Date();var v=new Date(n.getTime()-6*86400000);ow.textContent='afgelopen 7 dagen ('+v.getDate()+' t/m '+n.getDate()+' '+lang[n.getMonth()]+')';})();sel.insertBefore(ow,sel.firstChild);
+var ow=document.createElement('option');ow.value='w';(function(){var n=new Date();var v=new Date(n.getTime()-7*86400000),g=new Date(n.getTime()-86400000);ow.textContent='afgelopen 7 dagen ('+v.getDate()+' t/m '+g.getDate()+' '+lang[g.getMonth()]+')';})();sel.insertBefore(ow,sel.firstChild);
 sel.value=10;
 sel.onchange=function(){if(sel.value==='w'){week=true;mnd=11;}else{week=false;mnd=parseInt(sel.value,10);}teken();};
 
