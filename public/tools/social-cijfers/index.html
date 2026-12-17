@@ -139,7 +139,7 @@
     <div class="sorteer" id="sorteer"></div>
     <div id="top"></div>
 
-    <p class="noot">Bereik, weergaven, likes en reacties zijn opgeteld uit de posts van de gekozen periode (hoogstens 100 per account). Het totale bereik is het bereik van alle posts bij elkaar: iemand die drie posts ziet, telt dus drie keer mee. Bij Facebook geeft Meta soms minder cijfers door. Onderdelen met het label Voorbeeld zijn nog verzonnen.</p>
+    <p class="noot">Bereik, weergaven, likes en reacties zijn opgeteld uit de posts van de gekozen periode (hoogstens 100 per account). Het totale bereik is het bereik van alle posts bij elkaar: iemand die drie posts ziet, telt dus drie keer mee. Van Facebook worden alleen de volgers getoond, geen posts. Onderdelen met het label Voorbeeld zijn nog verzonnen.</p>
     <details style="margin-top:20px;font-size:13px;color:var(--tekst-zacht);"><summary>Controle (voor als iets niet klopt)</summary><pre id="controle" style="white-space:pre-wrap;font:inherit;margin:8px 0 0;"></pre></details>
   </main>
 
@@ -263,7 +263,7 @@ function startAccounts(){
       if(r.bron==='instagram'&&r.naam==='konijnendijkmode')a=zoek('mode');
       else if(r.bron==='instagram'&&r.naam==='heren_van_konijnendijkmode')a=zoek('heren');
       else if(r.bron==='facebook'&&r.naam==='Konijnendijk Mode')a=zoek('fb');
-      if(a){a.realId=r.id;a.bron=r.bron;a.logo=r.logo;if(r.volgers!=null)a.vol=r.volgers;a.echt=true;}
+      if(a){a.realId=r.id;a.bron=r.bron;a.logo=r.logo;if(r.volgers!=null)a.vol=r.volgers;a.echt=true;a.geenPosts=(r.bron==='facebook');}
     });
     echtAcc=acc.some(function(a){return a.echt;});
     if(!echtAcc)meld('De echte accounts zijn niet gevonden. Je ziet voorbeeldcijfers.');
@@ -273,7 +273,7 @@ function startAccounts(){
 function ophalen(lijst){
   var p=periode();
   lijst.forEach(function(a){
-    if(!a.echt)return;
+    if(!a.echt||a.geenPosts)return;
     var k=a.id+'|'+p[0]+'|'+p[1];
     if(cache[k]||bezig[k])return;
     bezig[k]=true;
@@ -298,7 +298,7 @@ function controle(){
   var el=document.getElementById('controle');if(!el)return;
   var P=periode(),regels=[];
   acc.forEach(function(a){
-    if(!a.echt)return;
+    if(!a.echt)return;if(a.geenPosts){regels.push(a.naam+': posts bewust niet opgehaald (alleen volgers)');return;}
     var c=cache[a.id+'|'+P[0]+'|'+P[1]];
     if(!c){regels.push(a.naam+': laden…');return;}
     var n=c.posts.length,mb=c.posts.filter(function(q){return q.bereik!=null;}).length,mp=c.posts.filter(function(q){return q.plaatje;}).length;
@@ -348,7 +348,7 @@ function teken(){
   var echtActief=echtAcc&&echteL.length>0;
   var echtPosts=[],laadt=false,meerVlag=false,foutVlag=false;
   if(echtActief){
-    echteL.forEach(function(a){
+    echteL.forEach(function(a){if(a.geenPosts)return;
       var c=cache[a.id+'|'+P[0]+'|'+P[1]];
       if(!c){laadt=true;return;}
       if(c.fout)foutVlag=true;
@@ -392,7 +392,7 @@ function teken(){
   var bronnen=echtActief?echtPosts:posts.filter(function(p){return ids.indexOf(p[0])>-1&&(week?(p[2].split(' ')[1]==='dec'&&parseInt(p[2],10)>=11&&parseInt(p[2],10)<=17):p[2].split(' ')[1]===kort[mnd]);});
   var top=bronnen.slice().sort(function(x,y){return (y[sortKol]||0)-(x[sortKol]||0);}).slice(0,5);
   var box=document.getElementById('top');box.textContent='';
-  if(!top.length){var e=document.createElement('div');e.className='leeg';e.textContent=echtActief&&laadt?'Posts ophalen…':(echtActief&&foutVlag?'De posts konden niet worden opgehaald.':'Geen posts in deze periode.');box.appendChild(e);}
+  if(!top.length){var e=document.createElement('div');e.className='leeg';e.textContent=echtActief&&laadt?'Posts ophalen…':(echtActief&&foutVlag?'De posts konden niet worden opgehaald.':(echteL.length&&echteL.every(function(a){return a.geenPosts;})?'Van Facebook worden alleen de volgers getoond, geen posts. Kies Instagram om posts te zien.':'Geen posts in deze periode.'));box.appendChild(e);}
   top.forEach(function(p,i){
     var a=zoek(p[0]);
     var rij=document.createElement('div');rij.className='rij';
