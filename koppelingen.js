@@ -74,6 +74,20 @@ async function meta(pad, env) {
   });
 }
 
+// Haalt iets op bij Meta en geeft status en inhoud terug (de inhoud gaat nooit ongefilterd door).
+async function haal(pad, env) {
+  const r = await meta(pad, env);
+  let json = null;
+  try { json = await r.json(); } catch { /* geen JSON */ }
+  return { ok: r.ok, status: r.status, json };
+}
+
+// Van een Meta-fout geven we alleen de cijfercodes door, nooit de tekst.
+function foutcode(json) {
+  const e = json?.error;
+  return e ? { code: Number(e.code) || null, subcode: Number(e.error_subcode) || null } : null;
+}
+
 export const koppelingen = {
   meta: async (request, env, rest) => {
     if (request.method !== "GET") return Response.json({ fout: "Alleen lezen." }, { status: 405 });
@@ -110,6 +124,74 @@ export const koppelingen = {
         }
       }
       return Response.json({ accounts });
+    }
+
+    // /tools/api/meta/posts?account=<id>&bron=instagram|facebook&van=2026-11-01&tot=2026-12-01
+    // Posts van één account in een periode, met de cijfers die Meta geeft. Hoogstens 20 per keer.
+    // Wat Meta niet geeft, blijft leeg (null). Foutcodes van Meta komen alleen als getal mee.
+    if (rest[0] === "posts") {
+      try {
+        const q = new URL(request.url).searchParams;
+        const id = q.get("account") || "";
+        const bron = q.get("bron");
+        const van = Date.parse(`${q.get("van")}T00:00:00Z`);
+        const tot = Date.parse(`${q.get("tot")}T00:00:00Z`);
+        if (!/^\d{5,25}$/.test(id) || !["instagram", "facebook"].includes(bron) || !(van > 0) || !(tot > van)) {
+          return Response.json({ fout: "Geef account, bron, van en tot mee." }, { status: 422 });
+        }
+        const sinds = Math.floor(van / 1000);
+        const tot_s = Math.floor(tot / 1000);
+        const codes = [];
+        const merk = (j) => { const c = foutcode(j); if (c) codes.push(c); };
+
+        let lijst;
+        let meer = false;
+        if (bron === "instagram") {
+          const velden = "id,caption,media_type,media_product_type,permalink,timestamp,thumbnail_url,media_url,like_count,comments_count";
+          const a = await haal(`/${id}/media?fields=${velden}&since=${sinds}&until=${tot_s}&limit=20`, env);
+          if (!a.ok) return Response.json({ fout: "De koppeling gaf een fout: " + a.status + ".", status: a.status, meta: foutcode(a.json) });
+          meer = Boolean(a.json?.paging?.next);
+          lijst = await Promise.all((a.json?.data || []).map(async (m) => {
+            let ins = await haal(`/${m.id}/insights?metric=reach,views,saved,shares`, env);
+            if (!ins.ok) { merk(ins.json); ins = await haal(`/${m.id}/insights?metric=reach,saved,shares`, env); }
+            if (!ins.ok) merk(ins.json);
+            const w = {};
+            for (const d of ins.json?.data || []) w[d.name] = d.values?.[0]?.value ?? null;
+            return {
+              bron, account: id, id: m.id,
+              type: m.media_product_type === "REELS" || m.media_type === "VIDEO" ? "Video" : "Foto",
+              titel: (m.caption || "").split("\n")[0].slice(0, 90),
+              datum: m.timestamp, link: m.permalink,
+              plaatje: m.thumbnail_url || m.media_url || null,
+              bereik: w.reach ?? null, weergaven: w.views ?? null,
+              likes: m.like_count ?? null, reacties: m.comments_count ?? null,
+              opgeslagen: w.saved ?? null, gedeeld: w.shares ?? null,
+            };
+          }));
+        } else {
+          const velden = "id,message,created_time,permalink_url,full_picture,reactions.summary(true).limit(0),comments.summary(true).limit(0),shares";
+          const a = await haal(`/${id}/posts?fields=${encodeURIComponent(velden)}&since=${sinds}&until=${tot_s}&limit=20`, env);
+          if (!a.ok) return Response.json({ fout: "De koppeling gaf een fout: " + a.status + ".", status: a.status, meta: foutcode(a.json) });
+          meer = Boolean(a.json?.paging?.next);
+          lijst = await Promise.all((a.json?.data || []).map(async (m) => {
+            const ins = await haal(`/${m.id}/insights?metric=post_total_media_view_unique,post_media_view`, env);
+            if (!ins.ok) merk(ins.json);
+            const w = {};
+            for (const d of ins.json?.data || []) w[d.name] = d.values?.[0]?.value ?? null;
+            return {
+              bron, account: id, id: m.id, type: "Foto",
+              titel: (m.message || "").split("\n")[0].slice(0, 90),
+              datum: m.created_time, link: m.permalink_url, plaatje: m.full_picture || null,
+              bereik: w.post_total_media_view_unique ?? null, weergaven: w.post_media_view ?? null,
+              likes: m.reactions?.summary?.total_count ?? null, reacties: m.comments?.summary?.total_count ?? null,
+              opgeslagen: null, gedeeld: m.shares?.count ?? null,
+            };
+          }));
+        }
+        return Response.json({ posts: lijst, meer, metaFouten: codes.slice(0, 5) });
+      } catch {
+        return Response.json({ fout: "Er ging iets mis bij het ophalen." }, { status: 502 });
+      }
     }
 
     return Response.json({ fout: "Dit onderdeel bestaat niet." }, { status: 404 });
