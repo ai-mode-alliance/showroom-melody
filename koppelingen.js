@@ -68,15 +68,15 @@
 // antwoord. We geven alleen een paar vaste velden door (namen, logo's, aantallen), nooit de rest.
 const META = "https://graph.facebook.com/v24.0";
 
-async function meta(pad, env) {
+async function meta(pad, env, sleutel) {
   return fetch(`${META}${pad}`, {
-    headers: { Authorization: `Bearer ${env.KOPPEL_META}`, Accept: "application/json" },
+    headers: { Authorization: `Bearer ${sleutel || env.KOPPEL_META}`, Accept: "application/json" },
   });
 }
 
 // Haalt iets op bij Meta en geeft status en inhoud terug (de inhoud gaat nooit ongefilterd door).
-async function haal(pad, env) {
-  const r = await meta(pad, env);
+async function haal(pad, env, sleutel) {
+  const r = await meta(pad, env, sleutel);
   let json = null;
   try { json = await r.json(); } catch { /* geen JSON */ }
   return { ok: r.ok, status: r.status, json };
@@ -176,11 +176,14 @@ export const koppelingen = {
           }));
         } else {
           const velden = "id,message,created_time,permalink_url,full_picture,reactions.summary(true).limit(0),comments.summary(true).limit(0),shares";
-          const a = await haal(`/${id}/posts?fields=${encodeURIComponent(velden)}&since=${sinds}&until=${tot_s}&limit=20${after}`, env);
+          const pt = await haal(`/${id}?fields=access_token`, env);
+          const pagina = pt.json?.access_token || null;
+          if (!pagina) { merk(pt.json); }
+          const a = await haal(`/${id}/posts?fields=${encodeURIComponent(velden)}&since=${sinds}&until=${tot_s}&limit=20${after}`, env, pagina);
           if (!a.ok) return Response.json({ fout: "De koppeling gaf een fout: " + a.status + ".", status: a.status, meta: foutcode(a.json) });
           volgende = a.json?.paging?.next ? (a.json?.paging?.cursors?.after ?? null) : null; meer = Boolean(volgende);
           lijst = await Promise.all((a.json?.data || []).map(async (m) => {
-            const ins = await haal(`/${m.id}/insights?metric=post_total_media_view_unique,post_media_view`, env);
+            const ins = await haal(`/${m.id}/insights?metric=post_total_media_view_unique,post_media_view`, env, pagina);
             if (!ins.ok) merk(ins.json);
             const w = {};
             for (const d of ins.json?.data || []) w[d.name] = d.values?.[0]?.value ?? null;
