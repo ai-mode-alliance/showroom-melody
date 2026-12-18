@@ -453,7 +453,7 @@ function doelgroepTonen(lijst){
   else{var mx=Math.max.apply(null,lftN.map(function(n){return (leeftijd[n]||0)/sl*100;}));lftN.forEach(function(n){hrij(le,n,(leeftijd[n]||0)/sl*100,mx);});}
   var m=geslacht.M||0,v=geslacht.F||0,o=geslacht.U||0,sg=m+v;
   if(fout||sg<=0){melding(ge,'Niet beschikbaar.');}
-  else{var pm=m/sg*100;splitbalk(ge,[pm,100-pm],['#257de0','#ee7fac'],'Man '+Math.round(pm)+'% · Vrouw '+Math.round(100-pm)+'%'+(o>0?' (onbekend: '+Math.round(o/(sg+o)*100)+'% van de volgers)':''));}
+  else{var pm=m/sg*100;splitbalk(ge,[pm,100-pm],['#257de0','#ee7fac'],'Man '+pm.toFixed(1).replace('.',',')+'% · Vrouw '+(100-pm).toFixed(1).replace('.',',')+'%'+(o>0?' (onbekend: '+Math.round(o/(sg+o)*100)+'% van de volgers)':''));}
 }
 var profCache={};
 function profielOphalen(a,P){
