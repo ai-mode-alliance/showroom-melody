@@ -313,6 +313,29 @@ export const koppelingen = {
       }
     }
 
+    // /tools/api/meta/doelgroep?account=<instagram-id>: verdeling van de volgers naar leeftijd en geslacht
+    // (stand van nu, geen periode; Meta geeft dit voor accounts vanaf 100 volgers). Alleen getallen.
+    if (rest[0] === "doelgroep") {
+      try {
+        const id = new URL(request.url).searchParams.get("account") || "";
+        if (!/^\d{5,25}$/.test(id)) return Response.json({ fout: "Geef een account mee." }, { status: 422 });
+        const codes = [];
+        const vraag = async (breakdown) => {
+          const a = await haal(`/${id}/insights?metric=follower_demographics&period=lifetime&metric_type=total_value&breakdown=${breakdown}`, env);
+          if (!a.ok) { codes.push(foutcode(a.json)); return []; }
+          return (a.json?.data?.[0]?.total_value?.breakdowns?.[0]?.results || []).map((r) => ({
+            naam: String(r.dimension_values?.[0] ?? "").slice(0, 20),
+            waarde: Number.isFinite(r.value) ? r.value : null,
+          }));
+        };
+        const leeftijd = await vraag("age");
+        const geslacht = await vraag("gender");
+        return Response.json({ leeftijd, geslacht, metaFouten: codes.filter(Boolean).slice(0, 4) });
+      } catch (e) {
+        return Response.json({ fout: "Er ging iets mis bij het ophalen.", status: 502, soort: String(e?.name || "fout").slice(0, 40) });
+      }
+    }
+
     // /tools/api/meta/bereik?account=<instagram-id>&van=YYYY-MM-DD&tot=YYYY-MM-DD: bereikte accounts, accounts
     // met interactie en het bereik gesplitst naar volgers en niet-volgers (de laatste 30 dagen). Alleen getallen.
     if (rest[0] === "bereik") {
