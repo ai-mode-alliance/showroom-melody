@@ -313,6 +313,25 @@ export const koppelingen = {
       }
     }
 
+    // /tools/api/meta/actief?account=<instagram-id>: hoeveel volgers er per uur van de dag online zijn,
+    // per dag over de laatste dagen (Meta geeft tot ongeveer 30 dagen). Alleen getallen.
+    if (rest[0] === "actief") {
+      try {
+        const id = new URL(request.url).searchParams.get("account") || "";
+        if (!/^\d{5,25}$/.test(id)) return Response.json({ fout: "Geef een account mee." }, { status: 422 });
+        const a = await haal(`/${id}/insights?metric=online_followers&period=lifetime`, env);
+        if (!a.ok) return Response.json({ fout: "De koppeling gaf een fout: " + a.status + ".", status: a.status, meta: foutcode(a.json) });
+        const dagen = (a.json?.data?.[0]?.values || []).map((w) => {
+          const uren = [];
+          for (let h = 0; h < 24; h++) uren.push(Number.isFinite(w.value?.[String(h)]) ? w.value[String(h)] : null);
+          return { datum: String(w.end_time || "").slice(0, 10), uren };
+        });
+        return Response.json({ dagen });
+      } catch (e) {
+        return Response.json({ fout: "Er ging iets mis bij het ophalen.", status: 502, soort: String(e?.name || "fout").slice(0, 40) });
+      }
+    }
+
     // /tools/api/meta/doelgroep?account=<instagram-id>: verdeling van de volgers naar leeftijd en geslacht
     // (stand van nu, geen periode; Meta geeft dit voor accounts vanaf 100 volgers). Alleen getallen.
     if (rest[0] === "doelgroep") {
