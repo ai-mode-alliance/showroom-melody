@@ -471,7 +471,7 @@ function actiefTekst(a){
   var dg=d.dagen||[];
   if(!dg.length)return 'geen dagen';
   var s=dg[dg.length-1];
-  return dg.length+' dagen ('+dg[0].datum+' t/m '+s.datum+'); laatste dag uur 0-23: '+s.uren.join(',');
+  return dg.length+' dagen ('+dg[0].datum+' t/m '+s.datum+'); laatste dag uur 0-23: '+s.uren.join(',')+' ; vorm: '+(d.vorm||'-');
 }
 // Echte actieve tijden en dagen van de volgers (alleen Instagram), gemiddeld over de dagen die Meta geeft.
 function actiefTonen(lijst){

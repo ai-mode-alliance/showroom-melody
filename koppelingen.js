@@ -326,7 +326,9 @@ export const koppelingen = {
           for (let h = 0; h < 24; h++) uren.push(Number.isFinite(w.value?.[String(h)]) ? w.value[String(h)] : null);
           return { datum: String(w.end_time || "").slice(0, 10), uren };
         });
-        return Response.json({ dagen });
+        const d0 = a.json?.data?.[0], v0 = d0?.values?.[0];
+        const vorm = "data[0]:" + Object.keys(d0 || {}).join("/") + " ; waarde-sleutels:" + Object.keys(v0 || {}).join("/") + " ; value:" + (v0 && typeof v0.value) + " [" + Object.keys(v0?.value || {}).slice(0, 8).join(",") + "]";
+        return Response.json({ dagen, vorm: vorm.slice(0, 300) });
       } catch (e) {
         return Response.json({ fout: "Er ging iets mis bij het ophalen.", status: 502, soort: String(e?.name || "fout").slice(0, 40) });
       }
