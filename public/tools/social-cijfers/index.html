@@ -131,7 +131,7 @@
     <div class="blok" style="margin-top:24px;"><h3>Profielactiviteit <span class="vb" id="vbprof">Voorbeeld</span></h3><div class="tegels" id="as_profiel"></div><p class="noot" style="margin-top:10px;">Let op: deze aantallen komen van Meta en kunnen afwijken van de Instagram-app. Bij profielbezoeken en tikken op de link zijn ze bij een controle 8 tot 16% hoger. Bereik, nieuwe volgers en ontvolgd klopten wel met Instagram. Gebruik de aantallen vooral om periodes met elkaar te vergelijken.</p></div>
     <div class="blok" style="margin-top:20px;"><h3>Wie bereik je?</h3><div id="as_split"></div></div>
     <div class="twee">
-      <div class="blok"><h3>Leeftijd van je volgers <span class="vb" id="vbleeft">Voorbeeld</span></h3><div id="as_leeftijd"></div><h3 style="margin-top:26px;">Meest actieve tijden van je volgers <span class="vb" id="vburen">Voorbeeld</span></h3><div class="uren" id="as_uren"></div><div class="uurlabels" id="as_uurlabels"></div><div id="as_uurtekst" style="font-size:13px;color:var(--tekst-zacht);margin-top:8px;"></div></div>
+      <div class="blok"><h3>Leeftijd van je volgers <span class="vb" id="vbleeft">Voorbeeld</span></h3><div id="as_leeftijd"></div><h3 style="margin-top:26px;">Meest actieve tijden van je volgers <span class="vb" id="vburen">Voorbeeld</span></h3><div id="as_dagkeuze" class="sorteer" style="margin:8px 0 12px;"></div><div class="uren" id="as_uren"></div><div class="uurlabels" id="as_uurlabels"></div><div id="as_uurtekst" style="font-size:13px;color:var(--tekst-zacht);margin-top:8px;"></div></div>
       <div class="blok"><h3>Man en vrouw <span class="vb" id="vbgender">Voorbeeld</span></h3><div id="as_gender"></div><h3 style="margin-top:26px;">Meest actieve dagen van je volgers <span class="vb" id="vbdagen">Voorbeeld</span></h3><div class="dagen" id="as_dagen"></div><div id="as_tijd" style="font-size:13px;color:var(--tekst-zacht);margin-top:8px;"></div></div>
     </div>
 
@@ -455,7 +455,7 @@ function doelgroepTonen(lijst){
   if(fout||sg<=0){melding(ge,'Niet beschikbaar.');}
   else{var pm=m/sg*100;splitbalk(ge,[pm,100-pm],['#257de0','#ee7fac'],'Man '+pm.toFixed(1).replace('.',',')+'% · Vrouw '+(100-pm).toFixed(1).replace('.',',')+'%'+(o>0?' (onbekend: '+Math.round(o/(sg+o)*100)+'% van de volgers)':''));}
 }
-var actCache={};
+var actCache={},actDag=-1;
 function actiefOphalen(a){
   if(actCache[a.id]!==undefined)return;
   actCache[a.id]='laden';
@@ -483,26 +483,31 @@ function actiefTonen(lijst){
   document.getElementById('vburen').style.display='none';document.getElementById('vbdagen').style.display='none';
   function melding(t){ut.textContent=t;dt.textContent=t;}
   if(!ig.length){melding('Niet beschikbaar voor Facebook.');return;}
-  var uren=[],tot=[0,0,0,0,0,0,0],aant=[0,0,0,0,0,0,0],laadt=false,fout=false,gevonden=false;
+  var uren=[],tot=[0,0,0,0,0,0,0],aant=[0,0,0,0,0,0,0],laadt=false,fout=false,gevonden=false,pd=[[],[],[],[],[],[],[]];
+  for(var q=0;q<7;q++)for(var q2=0;q2<24;q2++)pd[q].push(0);
   for(var h=0;h<24;h++)uren.push(0);
   ig.forEach(function(a){
     var d=actCache[a.id];
     if(d===undefined||d==='laden'){laadt=true;return;}
     if(d.fout||!d.dagen||!d.dagen.length){fout=true;return;}
-    var som=[],n=0;for(var h=0;h<24;h++)som.push(0);
+    var som=[],n=0,sd=[[],[],[],[],[],[],[]],nd=[0,0,0,0,0,0,0];for(var h=0;h<24;h++)som.push(0);for(var q=0;q<7;q++)for(var q2=0;q2<24;q2++)sd[q].push(0);
     d.dagen.forEach(function(x){
       var ok=x.uren.some(function(v){return v!=null;});if(!ok)return;
       n++;var tdag=0;
       x.uren.forEach(function(v,h){som[h]+=v||0;tdag+=v||0;});
       var wd=(new Date(x.datum+'T00:00:00Z').getUTCDay()+6)%7;
-      tot[wd]+=tdag/24;aant[wd]++;
+      tot[wd]+=tdag/24;aant[wd]++;nd[wd]++;x.uren.forEach(function(v,h){sd[wd][h]+=v||0;});
     });
     if(!n){fout=true;return;}
     gevonden=true;
     for(var h2=0;h2<24;h2++)uren[h2]+=som[h2]/n;
+    for(var q3=0;q3<7;q3++)if(nd[q3])for(var q4=0;q4<24;q4++)pd[q3][q4]+=sd[q3][q4]/nd[q3];
   });
   if(laadt){melding('…');return;}
   if(!gevonden){melding('Niet beschikbaar.');return;}
+  if(actDag>=0)uren=pd[actDag];
+  var dk=document.getElementById("as_dagkeuze");dk.textContent="";
+  ["Alle dagen"].concat(dagL).forEach(function(t,i){var b=document.createElement("button");b.type="button";b.textContent=t.charAt(0).toUpperCase()+t.slice(1,i?2:20);b.title=t;if(i-1===actDag)b.className="aan";b.onclick=function(){actDag=i-1;teken();};dk.appendChild(b);});
   var um=Math.max.apply(null,uren),top=uren.indexOf(um);
   uren.forEach(function(v,h){var c=document.createElement('div');if(h===top)c.className='top';var tip=(h<10?'0':'')+h+':00 - '+((h+1)%24<10?'0':'')+((h+1)%24)+':00: gemiddeld '+nf(Math.round(v))+' volgers online';c.setAttribute('data-tip',tip);c.title=tip;var b=document.createElement('i');b.style.height=Math.round(v/(um||1)*85)+'px';c.appendChild(b);ub.appendChild(c);var l=document.createElement('span');l.textContent=h%3===0?h:'';ul.appendChild(l);});
   ut.textContent='Drukste uur: '+(top<10?'0':'')+top+':00 tot '+((top+1)%24<10?'0':'')+((top+1)%24)+':00.';
