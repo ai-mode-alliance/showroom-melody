@@ -41,6 +41,10 @@
   .staaf:hover i { background:#c5ad7c; }
   .staaf i { display:block; width:100%; max-width:34px; background:#d9c9a6; margin-top:4px; }
   .staaf.aan i { background:var(--goud); }
+  .staaf { position:relative; }
+  .staaf:hover::after { content:attr(data-tip); position:absolute; bottom:calc(100% + 4px); left:50%; transform:translateX(-50%); background:var(--zwart); color:var(--wit); font-size:12px; white-space:nowrap; padding:4px 10px; z-index:5; }
+  .staaf:nth-last-child(-n+3):hover::after { left:auto; right:0; transform:none; }
+  .staaf:nth-child(-n+3):hover::after { left:0; transform:none; }
   .maanden { display:flex; gap:8px; font-size:12px; color:var(--tekst-zacht); margin-top:4px; }
   .maanden span { flex:1; text-align:center; }
   .sorteer { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:6px; font-size:13px; color:var(--tekst-zacht); }
@@ -295,6 +299,12 @@ function ophalen(lijst){
   });
 }
 var plCache={},plBezig={},plFout=[];
+function tipsZetten(){
+  Array.prototype.forEach.call(document.querySelectorAll('#staven .staaf'),function(q){
+    var t=q.getAttribute('title');
+    if(t){q.setAttribute('data-tip',t);q.removeAttribute('title');}
+  });
+}
 function controle(){
   var el=document.getElementById('controle');if(!el)return;
   var P=periode(),regels=[];
@@ -573,6 +583,7 @@ function teken(){
     var s=document.createElement('div');s.className='staaf'+(i===mnd?' aan':'');
     var n=document.createElement('span');n.textContent=nf(v);
     var h=document.createElement('i');h.style.height=Math.round(v/max*110)+'px';
+    s.title=lang[i]+': +'+nf(v)+' (voorbeeld)';
     s.onclick=function(){week=false;mnd=i;sel.value=i;teken();};
     s.appendChild(n);s.appendChild(h);st.appendChild(s);
     var m=document.createElement('span');m.textContent=kort[i];m.title=kalender[i].map(function(e){return e[1];}).join(', ');if(kalender[i].length)m.className='punt';mm.appendChild(m);
@@ -613,6 +624,7 @@ function teken(){
     rij.appendChild(nr);rij.appendChild(pl);rij.appendChild(mid);box.appendChild(rij);
   });
   if(echtAcc){ophalen(lijst);lijst.forEach(function(a){if(a.echt&&a.bron==='instagram')ontvolgdOphalen(a,P);profielOphalen(a,P);profielDagenOphalen(a);proefOphalen(a,P);bereikOphalen(a,P);});}
+  tipsZetten();
   controle();
 }
 teken();
